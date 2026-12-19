@@ -12,9 +12,6 @@ license = { text = "MIT" }
 authors = [{ name = "llwwx", email = "llwwx@users.noreply.github.com" }]
 dependencies = []
 keywords = ["scientific-figures", "latex", "submission", "dpi", "eps", "pdf", "svg", "version-drift", "reproducibility"]
-
-[project.urls]
-Homepage = "https://github.com/llwwx"
 classifiers = [
   "Programming Language :: Python :: 3",
   "License :: OSI Approved :: MIT License",
@@ -22,6 +19,9 @@ classifiers = [
   "Topic :: Scientific/Engineering",
   "Topic :: Text Processing :: Markup :: LaTeX",
 ]
+
+[project.urls]
+Homepage = "https://github.com/llwwx"
 
 [project.optional-dependencies]
 dev = ["pytest", "hypothesis", "ruff", "numpy", "matplotlib", "Pillow"]
