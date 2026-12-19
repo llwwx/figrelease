@@ -1,0 +1,19 @@
+<mxfile host="app.diagrams.net" modified="2026-11-02T08:59:00.000Z" agent="figrelease-examples" version="24.7.17">
+  <diagram id="d1" name="Page-1">
+    <mxGraphModel dx="800" dy="400" grid="1" gridSize="10" page="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="b0" value="Input" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dfe6f2;strokeColor=#36507a;" vertex="1" parent="1">
+          <mxGeometry x="10" y="45" width="70" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="b1" value="Spectral Encoder" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dfe6f2;strokeColor=#36507a;" vertex="1" parent="1">
+          <mxGeometry x="100" y="45" width="90" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="b2" value="Fusion Decoder" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dfe6f2;strokeColor=#36507a;" vertex="1" parent="1">
+          <mxGeometry x="210" y="45" width="90" height="50" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

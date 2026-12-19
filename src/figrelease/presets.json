@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "default": "ieee",
+  "thresholds": {"line": 600, "mixed": 500, "photo": 300},
+  "journals": {
+    "ieee":     {"name": "IEEE Transactions",       "column": "3.5in",  "text": "7.16in", "classes": ["IEEEtran"]},
+    "elsevier": {"name": "Elsevier",                "column": "90mm",   "text": "190mm",  "classes": ["elsarticle", "cas-dc", "cas-sc"]},
+    "springer": {"name": "Springer Nature",         "column": "84mm",   "text": "174mm",  "classes": ["sn-jnl", "svjour3", "svjour"]},
+    "nature":   {"name": "Nature",                  "column": "89mm",   "text": "183mm",  "classes": ["nature"]},
+    "acm":      {"name": "ACM",                     "column": "3.33in", "text": "7in",    "classes": ["acmart"]},
+    "aps":      {"name": "APS (Physical Review)",   "column": "86mm",   "text": "178mm",  "classes": ["revtex4", "revtex4-1", "revtex4-2"]}
+  }
+}

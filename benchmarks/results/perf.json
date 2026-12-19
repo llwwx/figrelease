@@ -1,0 +1,120 @@
+{
+  "cases": [
+    {
+      "case": "examples/healthy",
+      "exact_match": true,
+      "ref_s": 12.6092,
+      "speedup": 5.12,
+      "v2_s": 2.4605
+    },
+    {
+      "case": "examples/broken",
+      "exact_match": true,
+      "ref_s": 12.2069,
+      "speedup": 8.9,
+      "v2_s": 1.3716
+    },
+    {
+      "case": "seed0/mpl_00_clean-a",
+      "exact_match": true,
+      "mem_ratio": 66.4,
+      "ref_peak_mb": 87.68,
+      "ref_s": 0.694,
+      "speedup": 9.64,
+      "v2_peak_mb": 1.32,
+      "v2_s": 0.072
+    },
+    {
+      "case": "seed0/mpl_00_drift-0",
+      "exact_match": true,
+      "ref_s": 0.7164,
+      "speedup": 8.79,
+      "v2_s": 0.0815
+    },
+    {
+      "case": "seed0/drawio_00_clean-a",
+      "exact_match": true,
+      "mem_ratio": 66.8,
+      "ref_peak_mb": 68.85,
+      "ref_s": 0.5835,
+      "speedup": 8.93,
+      "v2_peak_mb": 1.03,
+      "v2_s": 0.0654
+    },
+    {
+      "case": "seed0/drawio_00_drift-0",
+      "exact_match": true,
+      "ref_s": 0.5913,
+      "speedup": 9.2,
+      "v2_s": 0.0643
+    },
+    {
+      "case": "seed0/ai_00_clean-a",
+      "exact_match": true,
+      "mem_ratio": 9.0,
+      "ref_peak_mb": 92.82,
+      "ref_s": 0.6457,
+      "speedup": 4.02,
+      "v2_peak_mb": 10.37,
+      "v2_s": 0.1607
+    },
+    {
+      "case": "seed0/ai_00_drift-0",
+      "exact_match": true,
+      "ref_s": 0.6661,
+      "speedup": 4.31,
+      "v2_s": 0.1546
+    },
+    {
+      "case": "seed0/rs_00_clean-a",
+      "exact_match": true,
+      "mem_ratio": 6.8,
+      "ref_peak_mb": 63.09,
+      "ref_s": 2.2935,
+      "speedup": 1.92,
+      "v2_peak_mb": 9.27,
+      "v2_s": 1.194
+    },
+    {
+      "case": "seed0/rs_00_drift-0",
+      "exact_match": true,
+      "ref_s": 2.1773,
+      "speedup": 1.93,
+      "v2_s": 1.1255
+    }
+  ],
+  "corpus_960": {
+    "bundles": 960,
+    "evaluations": 16320,
+    "mismatches": 0,
+    "parse_speedup": 6.3,
+    "ref_parse_s": 1798.02,
+    "ref_wall_s": 98.56,
+    "v2_parse_s": 285.43,
+    "v2_wall_s": 20.85,
+    "wall_speedup": 4.73
+  },
+  "large_png_memory": {
+    "file": "examples/healthy/figures/Fig2.png",
+    "pixels": "4296x1440",
+    "reduction": 353.3,
+    "ref_peak_mb": 477.01,
+    "v2_peak_mb": 1.35
+  },
+  "summary": {
+    "loc_ref": {
+      "lines": 4064,
+      "modules": 12,
+      "sloc": 3641
+    },
+    "loc_v2": {
+      "lines": 4486,
+      "modules": 12,
+      "sloc": 4023
+    },
+    "mismatches": 0,
+    "overall_speedup": 4.92,
+    "total_ref_s": 33.184,
+    "total_v2_s": 6.75
+  }
+}

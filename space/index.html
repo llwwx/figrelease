@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>figrelease — Pre-submission Figure Bundle Auditor</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>figrelease</h1>
+        <p class="tagline">Client-side cross-format figure bundle &amp; version-drift auditor (zero upload, zero dependencies).</p>
+      </div>
+      <div class="badge-row">
+        <span class="pill">100% Local Browser Audit</span>
+        <span class="pill">PNG · TIFF · EPS · PDF · SVG · draw.io · TeX</span>
+      </div>
+    </header>
+
+    <div class="controls">
+      <button id="btnBroken" class="danger" type="button">Load Broken Example (Live JS Audit)</button>
+      <button id="btnHealthy" class="good" type="button">Load Healthy Example</button>
+      <label>Preset:
+        <select id="preset">
+          <option value="">Auto (from .tex)</option>
+          <option value="ieee">IEEE Transactions (3.5in / 7.16in)</option>
+          <option value="elsevier">Elsevier (90mm / 190mm)</option>
+          <option value="springer">Springer Nature (84mm / 174mm)</option>
+          <option value="nature">Nature (89mm / 183mm)</option>
+          <option value="acm">ACM (3.33in / 7in)</option>
+          <option value="aps">APS Physical Review (86mm / 178mm)</option>
+        </select>
+      </label>
+      <label>Column:
+        <select id="column">
+          <option value="single">Single</option>
+          <option value="double">Double</option>
+        </select>
+      </label>
+      <label><input id="strict" type="checkbox" /> Strict (WARN fails)</label>
+      <button id="btnJson" type="button">Download JSON</button>
+      <button id="btnSvg" type="button">Download SVG</button>
+    </div>
+
+    <div id="dropzone" class="dropzone">
+      <p>Drop your figure files (<code>.png</code>, <code>.tif</code>, <code>.eps</code>, <code>.pdf</code>, <code>.svg</code>, <code>.drawio</code>, <code>.py</code>) and optional <code>manuscript.tex</code> here — nothing leaves your browser.</p>
+      <input id="fileInput" type="file" multiple hidden />
+      <input id="dirInput" type="file" webkitdirectory multiple hidden />
+      <button id="btnPickFiles" class="primary" type="button">Choose Files</button>
+      <button id="btnPickDir" type="button">Choose Folder</button>
+    </div>
+
+    <div id="status" class="status-line">Ready.</div>
+
+    <section class="card">
+      <h2>Acceptance Dashboard</h2>
+      <div id="svgHost" class="svg-host"></div>
+    </section>
+
+    <section class="card">
+      <h2>Findings <span id="findingCount" class="pill">0</span></h2>
+      <table>
+        <thead>
+          <tr><th>Level</th><th>Figure</th><th>Code</th><th>Files</th><th>Message</th></tr>
+        </thead>
+        <tbody id="findingsBody"></tbody>
+      </table>
+    </section>
+
+    <footer>
+      Visual tokens shared with Python CLI (<code>figrelease audit --svg</code>) and <code>docs/style.md</code>.
+      For full 48×48 dual-layer layout &amp; embedded-image RGB drift auditing, run <code>pip install figrelease &amp;&amp; figrelease audit figures/ --tex manuscript.tex</code>.
+    </footer>
+  </div>
+
+  <script type="module">
+    import { auditFiles, dashboardSvg } from "./figrelease.js";
+    import { BROKEN_BUNDLE, HEALTHY_REPORT } from "./demo_data.js";
+
+    const $ = (id) => document.getElementById(id);
+    let currentFiles = null;
+    let currentTex = null;
+    let lastReport = null;
+
+    function b64ToBytes(b64) {
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out;
+    }
+
+    function renderReport(rep, note = "") {
+      lastReport = rep;
+      $("svgHost").innerHTML = dashboardSvg(rep);
+      const body = $("findingsBody");
+      body.innerHTML = "";
+      $("findingCount").textContent = `${rep.summary.FAIL} FAIL · ${rep.summary.WARN} WARN`;
+      if (!rep.findings.length) {
+        body.innerHTML = `<tr><td colspan="5"><span class="lvl lvl-PASS">PASS</span> All ${rep.summary.units} figures passed with zero findings.</td></tr>`;
+      } else {
+        for (const f of rep.findings) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `<td><span class="lvl lvl-${f.level}">${f.level}</span></td>`
+            + `<td><strong>${f.unit}</strong></td>`
+            + `<td><code>${f.code}</code></td>`
+            + `<td>${f.files.map((x) => `<code>${x}</code>`).join(" ")}</td>`
+            + `<td>${f.message}</td>`;
+          body.appendChild(tr);
+        }
+      }
+      $("status").textContent = `${note ? note + " · " : ""}${rep.summary.units} figure(s), ${rep.summary.files} file(s) -> ${rep.summary.pass ? "PASS" : "FAIL"}`;
+    }
+
+    async function runCurrent(note = "Live JS audit") {
+      if (!currentFiles) return;
+      const t0 = performance.now();
+      $("status").textContent = "Auditing in browser...";
+      const rep = await auditFiles(currentFiles, {
+        texRel: currentTex?.rel ?? null,
+        texText: currentTex?.text ?? null,
+        preset: $("preset").value || null,
+        column: $("column").value,
+        strict: $("strict").checked,
+      });
+      renderReport(rep, `${note} (${(performance.now() - t0).toFixed(0)} ms)`);
+    }
+
+    async function loadBrokenLive() {
+      currentFiles = BROKEN_BUNDLE.files.map((f) => ({ rel: f.rel, bytes: b64ToBytes(f.b64) }));
+      currentTex = { rel: BROKEN_BUNDLE.texRel, text: BROKEN_BUNDLE.texText };
+      await runCurrent("examples/broken live JS audit");
+    }
+
+    function loadHealthySnapshot() {
+      currentFiles = null;
+      currentTex = null;
+      renderReport(HEALTHY_REPORT, "examples/healthy (--strict verified)");
+    }
+
+    async function handleFileList(list) {
+      const files = [];
+      for (const f of list) {
+        const rel = f.webkitRelativePath || f.name;
+        files.push({ rel, bytes: new Uint8Array(await f.arrayBuffer()), mtime: f.lastModified / 1000 });
+      }
+      currentFiles = files;
+      currentTex = null;
+      await runCurrent(`Local upload (${files.length} files)`);
+    }
+
+    $("btnBroken").onclick = loadBrokenLive;
+    $("btnHealthy").onclick = loadHealthySnapshot;
+    $("preset").onchange = () => runCurrent();
+    $("column").onchange = () => runCurrent();
+    $("strict").onchange = () => runCurrent();
+    $("btnPickFiles").onclick = () => $("fileInput").click();
+    $("btnPickDir").onclick = () => $("dirInput").click();
+    $("fileInput").onchange = (e) => e.target.files.length && handleFileList(e.target.files);
+    $("dirInput").onchange = (e) => e.target.files.length && handleFileList(e.target.files);
+
+    const dz = $("dropzone");
+    dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("drag"); };
+    dz.ondragleave = () => dz.classList.remove("drag");
+    dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove("drag"); if (e.dataTransfer.files.length) handleFileList(e.dataTransfer.files); };
+
+    function download(name, text, mime) {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([text], { type: mime }));
+      a.download = name;
+      a.click();
+    }
+    $("btnJson").onclick = () => lastReport && download("figrelease-report.json", JSON.stringify(lastReport, null, 2), "application/json");
+    $("btnSvg").onclick = () => lastReport && download("figrelease-dashboard.svg", dashboardSvg(lastReport), "image/svg+xml");
+
+    loadBrokenLive();
+  </script>
+</body>
+</html>

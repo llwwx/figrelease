@@ -1,0 +1,33 @@
+{
+  "healthy": {
+    "strict": true,
+    "pass": true,
+    "FAIL": 0,
+    "WARN": 0,
+    "units": ["fig1", "fig2", "fig3", "fig4"],
+    "codes": []
+  },
+  "broken": {
+    "strict": false,
+    "pass": false,
+    "FAIL": 10,
+    "WARN": 6,
+    "units": ["fig1", "fig2", "fig3", "fig4", "fig5", "fig7"],
+    "codes": [
+      "bad-filename",
+      "drift-aspect",
+      "drift-colour",
+      "drift-layout",
+      "drift-text",
+      "drift-time",
+      "id-collision",
+      "low-dpi",
+      "missing-source",
+      "orphan-figure",
+      "pseudo-vector",
+      "tex-distortion",
+      "tex-missing-file",
+      "unmapped-file"
+    ]
+  }
+}

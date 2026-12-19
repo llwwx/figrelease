@@ -1,0 +1,10 @@
+include LICENSE README.md pyproject.toml
+recursive-include src/figrelease *.py *.json
+prune benchmarks
+prune docs
+prune examples
+prune scripts
+prune space
+prune tests
+exclude AGENTS.md README.zh-CN.md
+global-exclude __pycache__ *.py[cod] .DS_Store
