@@ -2,45 +2,46 @@
 
 # `figrelease`
 
-**零运行时依赖的科研论文投稿前跨格式图表包与版本漂移审计工具。**
+**论文投稿前自动发现跨格式旧图、有效 DPI 不足及可编辑源文件缺失。**
 
+[![CI](https://github.com/llwwx/figrelease/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/figrelease/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-36507a.svg)](pyproject.toml)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-2a8c82.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-6b7385.svg)](LICENSE)
 
 [English](README.md) · **简体中文** · [纯前端浏览器演示 (`space/`)](space/index.html)
 
-<br/>
+[快速上手](#快速上手) · [核心机制](#核心架构m1m3) · [基准测试](#960-组基准测试与消融实验) · [离线网页端](#纯前端离线演示space)
 
-<img src="docs/figures/dashboard_broken.svg" alt="figrelease 对 examples/broken 生成的 SVG 验收看板" width="100%"/>
+<img src="docs/figures/dashboard_broken.svg" alt="figrelease 对 examples/broken 生成的 SVG 验收看板" width="840"/>
 
 </div>
 
 ---
 
-## 为什么需要 `figrelease`？
-
-在论文修回与终稿（camera-ready）提交阶段，图表包经常出现 LaTeX 编译和常规 DPI 检查脚本都发现不了的隐蔽故障：
-
-- **跨格式版本漂移**：修改了 `Fig1.py` 或 `Fig4.drawio` 后只重新导出了 PNG，漏掉了 EPS/PDF，导致手稿 PDF 与期刊排版包暗中提交了**两个不同版本的图**。
-- **虚假 DPI 文件头**：PNG `pHYs` 或 TIFF 标签写着 `800 dpi`，但实际像素只有 `900 px`，放进 `7.16 in` 的 `\textwidth` 跨栏图后，真实印刷分辨率仅有 **`125.7 dpi`**。
-- **伪矢量包装**：把低清位图套壳塞进 `.eps` 或 `.pdf`，单靠扩展名检查完全漏网。
-- **文件系统 `mtime` 不可靠**：`git checkout`、解压压缩包、Overleaf 同步或 `optipng` 压缩都会改写 `mtime`，纯 `mtime` 策略在基准测试中会导致 **50% 干净图表包误报**，且在检出后失效。
-- **手稿闭环与命名失配**：`\includegraphics` 缺图、强行指定非等比 `width=`+`height=` 拉伸变形、缺少可编辑源文件、编号冲突（`Fig5.png` 与 `fig_05.png`）、孤儿图与含空格文件名。
-
-`figrelease` 仅使用 **Python 标准库**（无需 Pillow、Ghostscript、Poppler 或 NumPy），一站式审计整个图表目录与 `.tex` 手稿。
-
----
-
 ## 快速上手
 
+需要 Python 3.10+ 和 Git。运行时无需安装 Pillow 或其他影像处理依赖。
+
 ```bash
-# 本地安装
-pip install -e .
+# 从源码安装
+git clone https://github.com/llwwx/figrelease.git
+cd figrelease
+python -m pip install .
 
 # 审计健康示例（严格模式，任何 WARN 视为失败）
 figrelease audit examples/healthy/figures --tex examples/healthy/manuscript.tex --strict
+```
 
+实际健康示例输出：
+
+```text
+4 figure(s), 13 file(s): 0 FAIL, 0 WARN -> PASS
+```
+
+下面的缺陷示例预期退出码为 **1**，并生成 SVG 看板及带 SHA-256 的清单：
+
+```bash
 # 审计缺陷示例，并输出 SVG 验收看板与带 SHA-256 的投稿清单
 figrelease audit examples/broken/figures --tex examples/broken/manuscript.tex \
   --svg dashboard.svg --manifest MANIFEST.md
@@ -55,11 +56,31 @@ figrelease presets
 figrelease inspect examples/broken/figures/Fig4.drawio
 ```
 
-退出码约定：`0` = 通过，`1` = 存在 `FAIL`（或 `--strict` 下存在 `WARN`），`2` = 参数错误。
+退出码约定：`0` = 通过，`1` = 存在 `FAIL`（或 `--strict` 下存在 `WARN`），`2` = 参数或输入路径错误。空目录与无法映射图号的图件包明确判定失败，不会出现空数据通过。
+
+缺陷示例的实际汇总：
+
+```text
+6 figure(s), 17 file(s): 10 FAIL, 6 WARN -> FAIL
+```
 
 健康示例看板（`examples/healthy`，`--strict` 下 `0 FAIL, 0 WARN -> PASS`）：
 
 <img src="docs/figures/dashboard_healthy.svg" alt="figrelease 对 examples/healthy 生成的 SVG 验收看板" width="100%"/>
+
+---
+
+## 为什么需要 `figrelease`？
+
+在论文修回与终稿（camera-ready）提交阶段，图表包经常出现 LaTeX 编译和常规 DPI 检查脚本都发现不了的隐蔽故障：
+
+- **跨格式版本漂移**：修改了 `Fig1.py` 或 `Fig4.drawio` 后只重新导出了 PNG，漏掉了 EPS/PDF，导致手稿 PDF 与期刊排版包暗中提交了**两个不同版本的图**。
+- **虚假 DPI 文件头**：PNG `pHYs` 或 TIFF 标签写着 `800 dpi`，但实际像素只有 `900 px`，放进 `7.16 in` 的 `\textwidth` 跨栏图后，真实印刷分辨率仅有 **`125.7 dpi`**。
+- **伪矢量包装**：把低清位图套壳塞进 `.eps` 或 `.pdf`，单靠扩展名检查完全漏网。
+- **文件系统 `mtime` 不可靠**：`git checkout`、解压压缩包、Overleaf 同步或 `optipng` 压缩都会改写 `mtime`，纯 `mtime` 策略在基准测试中会导致 **50% 干净图表包误报**，且在检出后失效。
+- **手稿闭环与命名失配**：`\includegraphics` 缺图、强行指定非等比 `width=`+`height=` 拉伸变形、缺少可编辑源文件、编号冲突（`Fig5.png` 与 `fig_05.png`）、孤儿图与含空格文件名。
+
+`figrelease` 仅使用 **Python 标准库**（无需 Pillow、Ghostscript、Poppler 或 NumPy），一站式审计整个图表目录与 `.tex` 手稿。
 
 ---
 
@@ -120,7 +141,34 @@ v2 核心采用 `zlib.decompressobj()` 逐行流式解压、稀疏零游程精�
 
 ## 纯前端离线演示（`space/`）
 
-直接打开 [`space/index.html`](space/index.html) 即可在浏览器中拖入本地图表文件夹与 `.tex` 手稿进行纯客户端审计（零上传、零依赖）。JS 引擎 [`space/figrelease.js`](space/figrelease.js) 与 Python 核心共享预设、规则与视觉规范，并通过 Node 24 在 [`tests/test_js_parity.py`](tests/test_js_parity.py) 中持续验证等价性。
+在仓库根目录启动本地静态网页（不上传用户文件，无远程服务）：
+
+```bash
+python -m http.server 8000 --bind 127.0.0.1 --directory space
+```
+
+访问 `http://127.0.0.1:8000`，将本地图表目录与 `.tex` 文件拖入页面。JS 引擎 [`space/figrelease.js`](space/figrelease.js) 与 Python 核心共享预设、规则与视觉规范，并通过 Node 24 在 [`tests/test_js_parity.py`](tests/test_js_parity.py) 中持续验证等价性。
+
+## 复现实验与贡献
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest
+ruff check src tests benchmarks scripts
+python benchmarks/generate.py --seeds 0 1 2 --bases 8
+python benchmarks/run_ablation.py --engine core
+python benchmarks/run_perf.py
+python scripts/make_figures.py
+```
+
+## 常见问题
+
+- **有效 DPI 过低：**按真实印刷宽度计算需要的像素数，从原始可编辑图重新导出；只修改文件头 DPI 不会增加图像实际分辨率。
+- **空目录或路径不存在：**检查输入是否有效，并为图件使用如 `Fig1.png` 的图号命名。
+- **期刊预设不适用：**用 `figrelease presets` 查看预设，或传入 `--width 88mm`。阈值及版宽是初始参考，最终以期刊实际规范为准。
+- **版本漂移误报：**结合看板与人工视觉复核。基准测试是受控缺陷注入数据集，不代表对任意图表的保证。
+
+提交问题时请给出最小图件样例、实际结果和预期结果。开发时保持[冻结参考版](benchmarks/reference/figrelease_ref/)与[工程约束](AGENTS.md)。
 
 ## 开源协议
 
