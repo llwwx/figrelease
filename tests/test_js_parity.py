@@ -136,3 +136,14 @@ console.log(JSON.stringify({{ rep, hasSvg: svg.startsWith("<svg") && svg.include
     py_codes = sorted({(f["unit"], f["code"], f["level"]) for f in py["findings"] if f["code"] != "drift-layout"})
     js_codes = sorted({(f["unit"], f["code"], f["level"]) for f in js["findings"] if f["code"] != "drift-layout"})
     assert js_codes == py_codes
+
+
+def test_empty_browser_bundle_matches_python(tmp_path):
+    py = audit([str(tmp_path)])
+    js = _node(f"""
+import * as F from {json.dumps(JS_MOD)};
+const report = await F.auditFiles([]);
+console.log(JSON.stringify(report));
+""")
+    assert js["summary"] == py["summary"]
+    assert [f["code"] for f in js["findings"]] == [f["code"] for f in py["findings"]] == ["no-figures"]

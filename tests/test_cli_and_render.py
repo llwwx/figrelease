@@ -7,6 +7,8 @@ import xml.etree.ElementTree as ET
 import zlib
 from pathlib import Path
 
+import pytest
+
 from figrelease.audit import audit
 from figrelease.cli import main
 from figrelease.report import canonical_name, dashboard_svg, manifest
@@ -147,3 +149,25 @@ def test_dashboard_svg_and_manifest_helpers():
     assert "#b8323a" in svg  # FAIL token
     md = manifest(rep, [str(ROOT / "examples/broken/figures")])
     assert "Result: FAIL." in md
+
+
+def test_missing_paths_and_empty_inputs_do_not_pass(tmp_path, capsys):
+    missing = tmp_path / "missing"
+    with pytest.raises(FileNotFoundError):
+        audit([str(tmp_path), str(missing)])
+    assert main(["audit", str(tmp_path), str(missing)]) == 2
+    assert "does not exist" in capsys.readouterr().err
+    assert main(["inspect", str(missing / "Fig1.png")]) == 2
+    assert "figrelease:" in capsys.readouterr().err
+    assert main(["audit", str(tmp_path), "--json"]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["summary"]["pass"] is False
+    assert "no-figures" in {f["code"] for f in report["findings"]}
+
+
+@pytest.mark.parametrize("width", ["0mm", "-1in", ("9" * 400) + "in"])
+def test_invalid_print_width_is_usage_error(tmp_path, capsys, width):
+    with pytest.raises(ValueError, match="finite positive"):
+        audit([str(tmp_path)], width=width)
+    assert main(["audit", str(tmp_path), "--width=" + width]) == 2
+    assert "finite positive" in capsys.readouterr().err

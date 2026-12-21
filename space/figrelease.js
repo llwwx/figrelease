@@ -915,7 +915,11 @@ export async function auditFiles(fileList, opts = {}) {
   const textIn = parseLength(journal.text);
   const thresholds = PRESETS.thresholds;
   let defaultWidth = colIn, widthFrom = "preset:column";
-  if (opts.width) { defaultWidth = parseLength(opts.width); widthFrom = "cli"; }
+  if (opts.width) {
+    defaultWidth = parseLength(opts.width);
+    if (!Number.isFinite(defaultWidth) || defaultWidth <= 0) throw new Error("print width must be a finite positive length");
+    widthFrom = "cli";
+  }
   else if (opts.column === "double") { defaultWidth = textIn; widthFrom = "preset:text"; }
 
   const findings = [];
@@ -957,6 +961,8 @@ export async function auditFiles(fileList, opts = {}) {
       findings.push(finding(unit, "unreadable", "FAIL", [rel], `cannot parse: ${err}`));
     }
   }
+
+  if (!units.size) findings.push(finding("-", "no-figures", "FAIL", [], "no files map to a numbered figure bundle"));
 
   // Collisions
   for (const [u, ents] of units) {

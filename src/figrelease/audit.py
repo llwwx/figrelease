@@ -279,6 +279,8 @@ def evaluate(bundle, preset=None, column=None, width=None, kinds=None, strict=Fa
     width_from = "preset:column"
     if width:
         default_width = parse_length(width)
+        if default_width is None or not math.isfinite(default_width) or default_width <= 0:
+            raise ValueError("print width must be a finite positive length: %r" % width)
         width_from = "cli"
     elif column == "double":
         default_width = text_in
@@ -308,6 +310,9 @@ def evaluate(bundle, preset=None, column=None, width=None, kinds=None, strict=Fa
         err = entry.get("error") or getattr(info, "error", None)
         if err and not (ext in RASTER_EXT and info is not None and info.width):
             findings.append(_finding(entry["unit"], "unreadable", "FAIL", [rel], "cannot parse: %s" % err))
+
+    if not units:
+        findings.append(_finding("-", "no-figures", "FAIL", [], "no files map to a numbered figure bundle"))
 
     # ---- collisions
     for u, ents in units.items():

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 
 from . import __version__
@@ -28,7 +29,7 @@ def _inspect(path):
         return parse_vector(path).to_dict()
     if ext in SOURCE_EXT:
         return parse_source(path).to_dict()
-    raise SystemExit("figrelease: unsupported file type: %s" % path)
+    raise ValueError("unsupported file type: %s" % path)
 
 
 def build_parser():
@@ -65,7 +66,11 @@ def main(argv=None):
         print("thresholds (dpi): " + ", ".join("%s=%d" % kv for kv in pr["thresholds"].items()))
         return 0
     if args.cmd == "inspect":
-        print(json.dumps(_inspect(args.file), indent=2, sort_keys=True, default=str))
+        try:
+            print(json.dumps(_inspect(args.file), indent=2, sort_keys=True, default=str))
+        except (OSError, ValueError) as exc:
+            print("figrelease: %s" % exc, file=sys.stderr)
+            return 2
         return 0
     if args.cmd != "audit":
         parser.print_help()
@@ -74,23 +79,29 @@ def main(argv=None):
     if args.preset and args.preset not in presets["journals"]:
         print("figrelease: unknown preset %r" % args.preset, file=sys.stderr)
         return 2
-    if args.width and parse_length(args.width) is None:
-        print("figrelease: cannot parse width %r" % args.width, file=sys.stderr)
-        return 2
+    if args.width:
+        width = parse_length(args.width)
+        if width is None or not math.isfinite(width) or width <= 0:
+            print("figrelease: expected finite positive width, got %r" % args.width, file=sys.stderr)
+            return 2
     kinds = {}
     for kv in args.kind:
         k, _, v = kv.partition("=")
-        if v not in ("line", "mixed", "photo"):
+        if not k.strip() or v not in ("line", "mixed", "photo"):
             print("figrelease: --kind expects FIG=line|mixed|photo", file=sys.stderr)
             return 2
         kinds[k.strip().lower()] = v
-    report = audit(args.paths, tex=args.tex, preset=args.preset, column=args.column, width=args.width,
-                   kinds=kinds, strict=args.strict)
-    if args.svg:
-        with open(args.svg, "w", encoding="utf-8") as fh:
-            fh.write(dashboard_svg(report))
-    if args.manifest:
-        with open(args.manifest, "w", encoding="utf-8") as fh:
-            fh.write(manifest(report, args.paths))
+    try:
+        report = audit(args.paths, tex=args.tex, preset=args.preset, column=args.column, width=args.width,
+                       kinds=kinds, strict=args.strict)
+        if args.svg:
+            with open(args.svg, "w", encoding="utf-8") as fh:
+                fh.write(dashboard_svg(report))
+        if args.manifest:
+            with open(args.manifest, "w", encoding="utf-8") as fh:
+                fh.write(manifest(report, args.paths))
+    except (OSError, ValueError) as exc:
+        print("figrelease: %s" % exc, file=sys.stderr)
+        return 2
     print(to_json(report) if args.json else table(report))
     return 0 if report["summary"]["pass"] else 1

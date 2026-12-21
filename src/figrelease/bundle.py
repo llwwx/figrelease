@@ -67,6 +67,8 @@ def scan(paths):
     """Collect candidate files from directories/files. Returns list of (relpath, abspath)."""
     out = []
     for root in paths:
+        if not (os.path.isfile(root) or os.path.isdir(root)):
+            raise FileNotFoundError("figure input does not exist or is not a file/directory: %s" % root)
         if os.path.isfile(root):
             out.append((os.path.basename(root), os.path.abspath(root)))
             continue
