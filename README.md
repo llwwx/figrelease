@@ -1,3 +1,5 @@
+[![CI](https://github.com/llwwx/figrelease/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/figrelease/actions/workflows/ci.yml)
+
 <div align="center">
 
 # `figrelease`
