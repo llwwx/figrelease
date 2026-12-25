@@ -1,4 +1,5 @@
 """Length parsing for LaTeX-style dimensions, converted to inches."""
+
 from __future__ import annotations
 
 import json
@@ -20,9 +21,7 @@ UNIT_TO_INCH = {
 
 RELATIVE = ("textwidth", "columnwidth", "linewidth", "hsize")
 
-_LEN_RE = re.compile(
-    r"^\s*([+-]?(?:\d+\.?\d*|\.\d+))?\s*(?:\\(textwidth|columnwidth|linewidth|hsize)|([a-z]{2}))\s*$"
-)
+_LEN_RE = re.compile(r"^\s*([+-]?(?:\d+\.?\d*|\.\d+))?\s*(?:\\(textwidth|columnwidth|linewidth|hsize)|([a-z]{2}))\s*$")
 
 
 def parse_length(text, textwidth=None, columnwidth=None, linewidth=None):

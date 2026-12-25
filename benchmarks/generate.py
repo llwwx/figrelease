@@ -16,6 +16,7 @@ Variants per base figure
   slot       a source / vector / raster file is missing, or the .tex cites a missing figure
   tex        width and height forced to a wrong ratio
 """
+
 from __future__ import annotations
 
 import argparse
@@ -30,11 +31,35 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "_data")
 
 PALETTE = ["#b8323a", "#36507a", "#2a8c82", "#d99a2b", "#7a4e9c", "#4f8f3a", "#c2185b", "#1f78b4"]
-WORDS = ["Encoder", "Decoder", "Fusion", "Attention", "Backbone", "Spectral", "Spatial", "Head", "Loss",
-         "Teacher", "Student", "Memory", "Router", "Adapter", "Prompt", "Sampler", "Tokenizer", "Refiner"]
+WORDS = [
+    "Encoder",
+    "Decoder",
+    "Fusion",
+    "Attention",
+    "Backbone",
+    "Spectral",
+    "Spatial",
+    "Head",
+    "Loss",
+    "Teacher",
+    "Student",
+    "Memory",
+    "Router",
+    "Adapter",
+    "Prompt",
+    "Sampler",
+    "Tokenizer",
+    "Refiner",
+]
 SERIES = ["Ours", "Baseline", "Oracle", "Ablation", "Prior", "Random", "Linear", "Kernel"]
-AXES = [("Epoch", "Accuracy"), ("Iteration", "Loss"), ("Recall", "Precision"), ("Bands", "Reflectance"),
-        ("Noise level", "PSNR"), ("Threshold", "Score")]
+AXES = [
+    ("Epoch", "Accuracy"),
+    ("Iteration", "Loss"),
+    ("Recall", "Precision"),
+    ("Bands", "Reflectance"),
+    ("Noise level", "PSNR"),
+    ("Threshold", "Score"),
+]
 SCENES = ["Urban", "Forest", "Water", "Cropland", "Desert", "Snow", "Wetland", "Coast"]
 
 MPL_SRC = '''"""Plotting script (editable source)."""
@@ -165,23 +190,54 @@ def base_params(family, rng):
         n = rng.choice([1, 1, 2])
         k = rng.randint(2, 4)
         xl, yl = rng.choice(AXES)
-        return {"frac": frac, "w": w, "h": round(w * rng.uniform(0.62, 0.8), 2), "fs": rng.choice([6, 7]), "panels": n,
-                "kind": rng.choice(["line", "line", "scatter", "bar"]), "series": rng.sample(SERIES, k),
-                "colors": rng.sample(PALETTE, k), "xlabel": xl, "ylabel": yl, "legend": rng.choice(["inside", "none"]),
-                "wspace": 0.45, "phase": round(rng.uniform(0, 3), 2)}
+        return {
+            "frac": frac,
+            "w": w,
+            "h": round(w * rng.uniform(0.62, 0.8), 2),
+            "fs": rng.choice([6, 7]),
+            "panels": n,
+            "kind": rng.choice(["line", "line", "scatter", "bar"]),
+            "series": rng.sample(SERIES, k),
+            "colors": rng.sample(PALETTE, k),
+            "xlabel": xl,
+            "ylabel": yl,
+            "legend": rng.choice(["inside", "none"]),
+            "wspace": 0.45,
+            "phase": round(rng.uniform(0, 3), 2),
+        }
     if family == "rs":
         grid = rng.choice([(1, 3), (2, 2), (2, 3)])
         n = grid[0] * grid[1]
-        return {"frac": frac, "w": w, "h": round(w * grid[0] / grid[1] * 1.1, 2), "fs": 5, "grid": grid,
-                "order": list(range(n)), "names": rng.sample(SCENES, n), "cmap": rng.choice(["viridis", "magma", "cividis", "terrain"]),
-                "seed": rng.randint(0, 10**6)}
+        return {
+            "frac": frac,
+            "w": w,
+            "h": round(w * grid[0] / grid[1] * 1.1, 2),
+            "fs": 5,
+            "grid": grid,
+            "order": list(range(n)),
+            "names": rng.sample(SCENES, n),
+            "cmap": rng.choice(["viridis", "magma", "cividis", "terrain"]),
+            "seed": rng.randint(0, 10**6),
+        }
     if family == "ai":
-        return {"frac": frac, "w": w, "h": round(w * 0.55, 2), "fs": 6, "swap": False, "phase": round(rng.uniform(0, 3), 2),
-                "colors": rng.sample(PALETTE, 2), "titles": rng.sample(WORDS, 2), "headline": " ".join(rng.sample(WORDS, 2))}
+        return {
+            "frac": frac,
+            "w": w,
+            "h": round(w * 0.55, 2),
+            "fs": 6,
+            "swap": False,
+            "phase": round(rng.uniform(0, 3), 2),
+            "colors": rng.sample(PALETTE, 2),
+            "titles": rng.sample(WORDS, 2),
+            "headline": " ".join(rng.sample(WORDS, 2)),
+        }
     nb = rng.randint(3, 5)
     labels = rng.sample(WORDS, nb)
     bw = (w * 100 - 20 - 10 * (nb - 1)) / nb
-    boxes = [[labels[i], 10 + i * (bw + 10), 30, bw, 40, rng.choice(["#dfe6f2", "#f6e3c5", "#d7efe9", "#f3d6d8"])] for i in range(nb)]
+    boxes = [
+        [labels[i], 10 + i * (bw + 10), 30, bw, 40, rng.choice(["#dfe6f2", "#f6e3c5", "#d7efe9", "#f3d6d8"])]
+        for i in range(nb)
+    ]
     return {"frac": frac, "w": w, "h": 1.0, "fs": 5, "boxes": boxes}
 
 
@@ -304,10 +360,14 @@ def render_wrapped(family, p, path, fmt, dpi, t):
 def drawio_xml(p, t_iso):
     cells = []
     for i, (label, x, y, w, h, col) in enumerate(p["boxes"]):
-        cells.append('<mxCell id="b%d" value="%s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=%s;" vertex="1" parent="1">'
-                     '<mxGeometry x="%d" y="%d" width="%d" height="%d" as="geometry"/></mxCell>' % (i, label, col, x, y, w, h))
-    return ('<mxfile host="app.diagrams.net" modified="%s" version="24.7.17"><diagram id="d" name="Page-1">'
-            '<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>%s</root></mxGraphModel></diagram></mxfile>\n') % (t_iso, "".join(cells))
+        cells.append(
+            '<mxCell id="b%d" value="%s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=%s;" vertex="1" parent="1">'
+            '<mxGeometry x="%d" y="%d" width="%d" height="%d" as="geometry"/></mxCell>' % (i, label, col, x, y, w, h)
+        )
+    return (
+        '<mxfile host="app.diagrams.net" modified="%s" version="24.7.17"><diagram id="d" name="Page-1">'
+        '<mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>%s</root></mxGraphModel></diagram></mxfile>\n'
+    ) % (t_iso, "".join(cells))
 
 
 def iso(t):
@@ -329,14 +389,29 @@ def formats_for(family, rng):
     return [rng.choice(["pdf", "eps"])], rng.choice([["png"], ["png", "tif"]])
 
 
-TEX = (r"\documentclass[journal]{IEEEtran}" "\n" r"\usepackage{graphicx}" "\n" r"\begin{document}" "\n%s\n" r"\end{document}" "\n")
+TEX = (
+    r"\documentclass[journal]{IEEEtran}"
+    "\n"
+    r"\usepackage{graphicx}"
+    "\n"
+    r"\begin{document}"
+    "\n%s\n"
+    r"\end{document}"
+    "\n"
+)
 
 
 def build_variant(out, family, p, variant, rng, stem, src_stem, vecs, rasts, t0):
     figs = os.path.join(out, "figures")
     os.makedirs(figs)
-    label = {"family": family, "variant": variant["name"], "defects": sorted(variant["defects"]),
-             "mutation": variant.get("mutation"), "stale": variant.get("stale"), "timeline": variant.get("timeline")}
+    label = {
+        "family": family,
+        "variant": variant["name"],
+        "defects": sorted(variant["defects"]),
+        "mutation": variant.get("mutation"),
+        "stale": variant.get("stale"),
+        "timeline": variant.get("timeline"),
+    }
     q = variant.get("new", p)
     t1 = t0 + variant.get("delay", 0)
     stale = variant.get("stale")
@@ -421,9 +496,17 @@ def make_base(args):
     for k in range(4):
         mut = muts[(b + k) % len(muts)]
         stale = rng.choice(["vector", "raster", "both"]) if mut == "label" else rng.choice(["vector", "raster"])
-        variants.append({"name": "drift-%d" % k, "defects": ["drift"], "mutation": mut, "stale": stale,
-                         "new": mutate(family, p, mut, rng), "delay": rng.randint(1, 20) * 86400,
-                         "timeline": "checkout" if rng.random() < 0.3 else "session"})
+        variants.append(
+            {
+                "name": "drift-%d" % k,
+                "defects": ["drift"],
+                "mutation": mut,
+                "stale": stale,
+                "new": mutate(family, p, mut, rng),
+                "delay": rng.randint(1, 20) * 86400,
+                "timeline": "checkout" if rng.random() < 0.3 else "session",
+            }
+        )
     variants.append({"name": "pseudo", "defects": ["pseudo"], "wrap_dpi": rng.choice([72, 100, 150])})
     variants.append({"name": "lowdpi", "defects": ["lowdpi"]})
     drop = rng.choice(["source", "vector", "raster", "tex"])

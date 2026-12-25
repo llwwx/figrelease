@@ -6,5 +6,7 @@ prune examples
 prune scripts
 prune space
 prune tests
-exclude AGENTS.md README.zh-CN.md
+exclude AGENTS.md
 global-exclude __pycache__ *.py[cod] .DS_Store
+include README.zh-CN.md
+recursive-include assets *

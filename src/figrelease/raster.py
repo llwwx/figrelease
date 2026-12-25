@@ -4,6 +4,7 @@ v2 core: decodes scanlines in streaming O(width) memory using sparse filter
 unrolling (C-speed zero-run copying for Paeth/Up/Sub), identical-row caching,
 and background-run skipping — bit-exact with the reference pixel scan.
 """
+
 from __future__ import annotations
 
 import re
@@ -382,7 +383,11 @@ class _FeatureAcc:
             [(rs[0] / rs[3], rs[1] / rs[3], rs[2] / rs[3]) if rs[3] else (255.0, 255.0, 255.0) for rs in rrow]
             for rrow in self.rgb_sum
         ]
-        bbox = None if self.x1 < 0 else [self.x0 / self.width, self.y0 / self.height, (self.x1 + 1) / self.width, (self.y1 + 1) / self.height]
+        bbox = (
+            None
+            if self.x1 < 0
+            else [self.x0 / self.width, self.y0 / self.height, (self.x1 + 1) / self.width, (self.y1 + 1) / self.height]
+        )
         return {
             "bg": list(self.bg),
             "bbox": bbox,
@@ -450,12 +455,14 @@ def scan_raw_buffer(data, width, height, ncomp, flip=False, rgb_dim=IMG_RGB_GRID
     rN = 0 if flip else (height - 1) * stride
     top = data[r0 : r0 + stride]
     bot = data[rN : rN + stride]
-    bg = _corner_bg([
-        _rgb_at_8(top, 0, ncomp, False, cmyk=cmyk),
-        _rgb_at_8(top, width - 1, ncomp, False, cmyk=cmyk),
-        _rgb_at_8(bot, 0, ncomp, False, cmyk=cmyk),
-        _rgb_at_8(bot, width - 1, ncomp, False, cmyk=cmyk),
-    ])
+    bg = _corner_bg(
+        [
+            _rgb_at_8(top, 0, ncomp, False, cmyk=cmyk),
+            _rgb_at_8(top, width - 1, ncomp, False, cmyk=cmyk),
+            _rgb_at_8(bot, 0, ncomp, False, cmyk=cmyk),
+            _rgb_at_8(bot, width - 1, ncomp, False, cmyk=cmyk),
+        ]
+    )
     bg_re = _bg_regex_for(bg, ncomp, False, cmyk=cmyk)
     acc = _FeatureAcc(width, height, bg, rgb_dim=rgb_dim)
     mv = memoryview(data)
@@ -613,7 +620,9 @@ def _decode_png_row_general(line, width, color_type, bit_depth, palette, trns):
         return out
     if color_type == 4:
         return [_over_white(samples[2 * x], samples[2 * x], samples[2 * x], samples[2 * x + 1]) for x in range(width)]
-    return [_over_white(samples[4 * x], samples[4 * x + 1], samples[4 * x + 2], samples[4 * x + 3]) for x in range(width)]
+    return [
+        _over_white(samples[4 * x], samples[4 * x + 1], samples[4 * x + 2], samples[4 * x + 3]) for x in range(width)
+    ]
 
 
 def _iter_png_raw_rows(idat_chunks, row_bytes, height):
@@ -693,7 +702,9 @@ def _stream_png_features(idat_chunks, width, height, color_type, bit_depth, chan
         prev = line
     true_bg = _corner_bg([c0, c1, c2, c3])
     if bg_override is None and true_bg != acc.bg:
-        return _stream_png_features(idat_chunks, width, height, color_type, bit_depth, channels, palette, trns, bg_override=true_bg)
+        return _stream_png_features(
+            idat_chunks, width, height, color_type, bit_depth, channels, palette, trns, bg_override=true_bg
+        )
     return acc.finish()
 
 
@@ -870,12 +881,14 @@ def _stream_tiff_features(raw, width, height, spp, has_alpha, predictor, gray_in
     if bg_override is None:
         r0 = row_at(0)
         rN = row_at(height - 1)
-        bg = _corner_bg([
-            _rgb_at_8(r0, 0, spp, has_alpha, gray_invert=gray_invert),
-            _rgb_at_8(r0, width - 1, spp, has_alpha, gray_invert=gray_invert),
-            _rgb_at_8(rN, 0, spp, has_alpha, gray_invert=gray_invert),
-            _rgb_at_8(rN, width - 1, spp, has_alpha, gray_invert=gray_invert),
-        ])
+        bg = _corner_bg(
+            [
+                _rgb_at_8(r0, 0, spp, has_alpha, gray_invert=gray_invert),
+                _rgb_at_8(r0, width - 1, spp, has_alpha, gray_invert=gray_invert),
+                _rgb_at_8(rN, 0, spp, has_alpha, gray_invert=gray_invert),
+                _rgb_at_8(rN, width - 1, spp, has_alpha, gray_invert=gray_invert),
+            ]
+        )
     else:
         bg = bg_override
     bg_re = _bg_regex_for(bg, spp, has_alpha, gray_invert=gray_invert)
@@ -944,12 +957,17 @@ def parse_tiff(path, decode=True):
     compression = tags.get(259, [1])[0]
     if decode and info.bit_depth == 8 and tags.get(284, [1])[0] == 1:
         try:
-            strips = [_decode_tiff_strip(data[so : so + sc], compression) for so, sc in zip(tags.get(273, []), tags.get(279, []))]
+            strips = [
+                _decode_tiff_strip(data[so : so + sc], compression)
+                for so, sc in zip(tags.get(273, []), tags.get(279, []))
+            ]
             raw = b"".join(strips)
             spp = info.channels
             predictor = tags.get(317, [1])[0]
             photometric = tags.get(262, [2])[0]
-            info.features = _stream_tiff_features(raw, info.width, info.height, spp, bool(extra), predictor, photometric == 0 and spp < 3)
+            info.features = _stream_tiff_features(
+                raw, info.width, info.height, spp, bool(extra), predictor, photometric == 0 and spp < 3
+            )
         except (ValueError, IndexError, zlib.error) as exc:
             info.error = "TIFF decode failed: %s" % exc
     return info

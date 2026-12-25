@@ -1,5 +1,6 @@
 """Bundle audit: slot completeness, manuscript closure, effective resolution,
 pseudo-vector detection and cross-format version drift."""
+
 from __future__ import annotations
 
 import datetime as _dt
@@ -222,9 +223,17 @@ def _img_rgb_mae(raster_feats, vec_info):
     return worst
 
 
-FULL = {"ids": "normalized", "tex_width": True, "dpi": "effective", "pseudo": True, "drift": "full",
-        "signals": ("aspect", "layout", "text", "colour", "time"), "aspect_tol": "fixed",
-        "dark_layout": True, "spatial_colour": True}
+FULL = {
+    "ids": "normalized",
+    "tex_width": True,
+    "dpi": "effective",
+    "pseudo": True,
+    "drift": "full",
+    "signals": ("aspect", "layout", "text", "colour", "time"),
+    "aspect_tol": "fixed",
+    "dark_layout": True,
+    "spatial_colour": True,
+}
 
 
 def collect(paths, tex=None, mtimes=None):
@@ -299,8 +308,15 @@ def evaluate(bundle, preset=None, column=None, width=None, kinds=None, strict=Fa
             entry["slots"] = ["source"]
         fid = figure_id(rel) if cfg["ids"] == "normalized" else _exact_id(rel)
         if not safe_name(rel):
-            findings.append(_finding(unit_key(fid) if fid else "-", "bad-filename", "FAIL", [rel],
-                                     "file name contains spaces or characters outside [A-Za-z0-9._-]"))
+            findings.append(
+                _finding(
+                    unit_key(fid) if fid else "-",
+                    "bad-filename",
+                    "FAIL",
+                    [rel],
+                    "file name contains spaces or characters outside [A-Za-z0-9._-]",
+                )
+            )
         if fid is None:
             findings.append(_finding("-", "unmapped-file", "WARN", [rel], "file does not map to a figure number"))
             continue
@@ -321,7 +337,9 @@ def evaluate(bundle, preset=None, column=None, width=None, kinds=None, strict=Fa
             by_ext.setdefault(e["ext"].replace("tiff", "tif").replace("jpeg", "jpg"), []).append(e["rel"])
         for ext, rels in by_ext.items():
             if len(rels) > 1:
-                findings.append(_finding(u, "id-collision", "FAIL", rels, "%d .%s files map to %s" % (len(rels), ext, u)))
+                findings.append(
+                    _finding(u, "id-collision", "FAIL", rels, "%d .%s files map to %s" % (len(rels), ext, u))
+                )
 
     # ---- manuscript closure
     unit_width = {}
@@ -352,8 +370,15 @@ def evaluate(bundle, preset=None, column=None, width=None, kinds=None, strict=Fa
                     target = unit_key(fid)
             if target is None:
                 fid = figure_id(inc.path) if cfg["ids"] == "normalized" else _exact_id(inc.path)
-                findings.append(_finding(unit_key(fid) if fid else "-", "tex-missing-file", "FAIL", [inc.path],
-                                         "line %d includes %s but no matching file is in the bundle" % (inc.line, inc.path)))
+                findings.append(
+                    _finding(
+                        unit_key(fid) if fid else "-",
+                        "tex-missing-file",
+                        "FAIL",
+                        [inc.path],
+                        "line %d includes %s but no matching file is in the bundle" % (inc.line, inc.path),
+                    )
+                )
                 continue
             referenced.add(target)
             env_of_unit.setdefault(target, []).append(inc)
@@ -374,19 +399,38 @@ def evaluate(bundle, preset=None, column=None, width=None, kinds=None, strict=Fa
                 if asp:
                     want = inc.width_in / inc.height_in
                     if abs(want / asp - 1) > 0.01:
-                        findings.append(_finding(target, "tex-distortion", "FAIL", [inc.path],
-                                                 "line %d forces width/height ratio %.3f but the figure is %.3f" % (inc.line, want, asp),
-                                                 forced=r3(want), actual=r3(asp)))
+                        findings.append(
+                            _finding(
+                                target,
+                                "tex-distortion",
+                                "FAIL",
+                                [inc.path],
+                                "line %d forces width/height ratio %.3f but the figure is %.3f" % (inc.line, want, asp),
+                                forced=r3(want),
+                                actual=r3(asp),
+                            )
+                        )
         for u, incs in env_of_unit.items():
             if len(incs) > 1 and len({i.line for i in incs}) > 1:
-                findings.append(_finding(u, "tex-duplicate", "WARN", sorted({i.path for i in incs}),
-                                         "%s is included %d times (lines %s)" % (u, len(incs), ", ".join(str(i.line) for i in incs))))
+                findings.append(
+                    _finding(
+                        u,
+                        "tex-duplicate",
+                        "WARN",
+                        sorted({i.path for i in incs}),
+                        "%s is included %d times (lines %s)" % (u, len(incs), ", ".join(str(i.line) for i in incs)),
+                    )
+                )
         for u, ents in units.items():
             parent = u.rstrip("abcdefghijklmnopqrstuvwxyz")
             kids = [k for k in units if k != u and k.rstrip("abcdefghijklmnopqrstuvwxyz") == u]
             if u in referenced or parent in referenced or any(k in referenced for k in kids):
                 continue
-            findings.append(_finding(u, "orphan-figure", "WARN", [e["rel"] for e in ents], "%s is not referenced by the manuscript" % u))
+            findings.append(
+                _finding(
+                    u, "orphan-figure", "WARN", [e["rel"] for e in ents], "%s is not referenced by the manuscript" % u
+                )
+            )
 
     # ---- slots
     for u, ents in units.items():
@@ -398,11 +442,17 @@ def evaluate(bundle, preset=None, column=None, width=None, kinds=None, strict=Fa
         if kids and slots == {"source"}:
             continue
         if "raster" not in slots:
-            findings.append(_finding(u, "missing-raster", "FAIL", [e["rel"] for e in ents], "%s has no PNG/TIFF export" % u))
+            findings.append(
+                _finding(u, "missing-raster", "FAIL", [e["rel"] for e in ents], "%s has no PNG/TIFF export" % u)
+            )
         if "vector" not in slots:
-            findings.append(_finding(u, "missing-vector", "FAIL", [e["rel"] for e in ents], "%s has no EPS/PDF/SVG export" % u))
+            findings.append(
+                _finding(u, "missing-vector", "FAIL", [e["rel"] for e in ents], "%s has no EPS/PDF/SVG export" % u)
+            )
         if "source" not in slots:
-            findings.append(_finding(u, "missing-source", "WARN", [e["rel"] for e in ents], "%s has no editable source" % u))
+            findings.append(
+                _finding(u, "missing-source", "WARN", [e["rel"] for e in ents], "%s has no editable source" % u)
+            )
 
     # ---- resolution & vector integrity
     dpi_rows = {}
@@ -416,23 +466,47 @@ def evaluate(bundle, preset=None, column=None, width=None, kinds=None, strict=Fa
             eff = info.width / width_in
             if cfg["dpi"] == "nominal":
                 eff = info.nominal_dpi if info.nominal_dpi else 72.0
-            dpi_rows.setdefault(u, []).append({"file": e["rel"], "px": info.width, "eff": r1(eff),
-                                               "nominal": r1(info.nominal_dpi) if info.nominal_dpi else None,
-                                               "kind": kind, "threshold": thr})
+            dpi_rows.setdefault(u, []).append(
+                {
+                    "file": e["rel"],
+                    "px": info.width,
+                    "eff": r1(eff),
+                    "nominal": r1(info.nominal_dpi) if info.nominal_dpi else None,
+                    "kind": kind,
+                    "threshold": thr,
+                }
+            )
             if eff < thr:
                 nom = " (header claims %s dpi)" % r1(info.nominal_dpi) if info.nominal_dpi else ""
-                findings.append(_finding(u, "low-dpi", "FAIL", [e["rel"]],
-                                         "%d px over %.2f in = %.1f dpi < %d (%s)%s" % (info.width, width_in, r1(eff), thr, kind, nom),
-                                         eff=r1(eff), threshold=thr, width_in=r3(width_in)))
+                findings.append(
+                    _finding(
+                        u,
+                        "low-dpi",
+                        "FAIL",
+                        [e["rel"]],
+                        "%d px over %.2f in = %.1f dpi < %d (%s)%s" % (info.width, width_in, r1(eff), thr, kind, nom),
+                        eff=r1(eff),
+                        threshold=thr,
+                        width_in=r3(width_in),
+                    )
+                )
             if e["ext"] in ("jpg", "jpeg"):
-                findings.append(_finding(u, "lossy-raster", "WARN", [e["rel"]], "JPEG compression blurs line art; export PNG or TIFF"))
+                findings.append(
+                    _finding(
+                        u, "lossy-raster", "WARN", [e["rel"]], "JPEG compression blurs line art; export PNG or TIFF"
+                    )
+                )
         if e["ext"] in VECTOR_EXT | {"ai"} and info is not None and info.box:
             box = info.box
             area = (box[2] - box[0]) * (box[3] - box[1])
             big = None
             for im in info.images:
                 b = im["box"]
-                cov = max(0.0, min(b[2], box[2]) - max(b[0], box[0])) * max(0.0, min(b[3], box[3]) - max(b[1], box[1])) / area
+                cov = (
+                    max(0.0, min(b[2], box[2]) - max(b[0], box[0]))
+                    * max(0.0, min(b[3], box[3]) - max(b[1], box[1]))
+                    / area
+                )
                 if big is None or cov > big[0]:
                     big = (cov, im)
             marks = info.canvas.marks if info.canvas else 0
@@ -445,12 +519,28 @@ def evaluate(bundle, preset=None, column=None, width=None, kinds=None, strict=Fa
                     kind = kinds.get(u) or classify(im["features"])
                     thr = thresholds[kind]
                     level = "FAIL" if eff < thr else "WARN"
-                    findings.append(_finding(u, "pseudo-vector", level, [e["rel"]],
-                                             ".%s wraps a single %dx%d bitmap (%.1f dpi at %.2f in)" % (e["ext"], im["w"], im["h"], r1(eff), width_in),
-                                             eff=r1(eff), threshold=thr))
+                    findings.append(
+                        _finding(
+                            u,
+                            "pseudo-vector",
+                            level,
+                            [e["rel"]],
+                            ".%s wraps a single %dx%d bitmap (%.1f dpi at %.2f in)"
+                            % (e["ext"], im["w"], im["h"], r1(eff), width_in),
+                            eff=r1(eff),
+                            threshold=thr,
+                        )
+                    )
             if info.fonts_missing:
-                findings.append(_finding(u, "font-not-embedded", "WARN", [e["rel"]],
-                                         "fonts not embedded/outlined: %s" % ", ".join(info.fonts_missing)))
+                findings.append(
+                    _finding(
+                        u,
+                        "font-not-embedded",
+                        "WARN",
+                        [e["rel"]],
+                        "fonts not embedded/outlined: %s" % ", ".join(info.fonts_missing),
+                    )
+                )
 
     # ---- drift
     for u, ents in units.items():
@@ -465,14 +555,16 @@ def evaluate(bundle, preset=None, column=None, width=None, kinds=None, strict=Fa
         ents = units[u]
         lv = [f["level"] for f in findings if f["unit"] == u]
         status = "FAIL" if "FAIL" in lv else ("WARN" if "WARN" in lv else "PASS")
-        unit_rows.append({
-            "unit": u,
-            "files": {s: sorted(e["rel"] for e in ents if s in e["slots"]) for s in ("source", "vector", "raster")},
-            "width_in": r3(unit_width.get(u, default_width)),
-            "width_from": unit_width_from.get(u, width_from),
-            "dpi": sorted(dpi_rows.get(u, []), key=lambda d: d["file"]),
-            "status": status,
-        })
+        unit_rows.append(
+            {
+                "unit": u,
+                "files": {s: sorted(e["rel"] for e in ents if s in e["slots"]) for s in ("source", "vector", "raster")},
+                "width_in": r3(unit_width.get(u, default_width)),
+                "width_from": unit_width_from.get(u, width_from),
+                "dpi": sorted(dpi_rows.get(u, []), key=lambda d: d["file"]),
+                "status": status,
+            }
+        )
     n_fail = sum(1 for f in findings if f["level"] == "FAIL")
     n_warn = sum(1 for f in findings if f["level"] == "WARN")
     return {
@@ -485,8 +577,13 @@ def evaluate(bundle, preset=None, column=None, width=None, kinds=None, strict=Fa
         "strict": strict,
         "units": unit_rows,
         "findings": findings,
-        "summary": {"FAIL": n_fail, "WARN": n_warn, "units": len(unit_rows), "files": len(entries),
-                    "pass": n_fail == 0 and (not strict or n_warn == 0)},
+        "summary": {
+            "FAIL": n_fail,
+            "WARN": n_warn,
+            "units": len(unit_rows),
+            "files": len(entries),
+            "pass": n_fail == 0 and (not strict or n_warn == 0),
+        },
     }
 
 
@@ -515,7 +612,15 @@ def _drift_mtime(u, ents):
     lo = min(ex, key=lambda e: e["mtime"])
     hi = max(ex, key=lambda e: e["mtime"])
     if hi["mtime"] - lo["mtime"] > TIME_WINDOW:
-        return [_finding(u, "drift-time", "WARN", [lo["rel"], hi["rel"]], "modification times differ by %.1f h" % ((hi["mtime"] - lo["mtime"]) / 3600))]
+        return [
+            _finding(
+                u,
+                "drift-time",
+                "WARN",
+                [lo["rel"], hi["rel"]],
+                "modification times differ by %.1f h" % ((hi["mtime"] - lo["mtime"]) / 3600),
+            )
+        ]
     return []
 
 
@@ -534,7 +639,9 @@ def _drift(u, ents, cfg=FULL):
     out = []
     sig = set(cfg["signals"])
     rasters = [e for e in ents if e["ext"] in RASTER_EXT and e["info"] is not None and e["info"].width]
-    vectors = [e for e in ents if e["ext"] in VECTOR_EXT | {"ai"} and e["info"] is not None and getattr(e["info"], "box", None)]
+    vectors = [
+        e for e in ents if e["ext"] in VECTOR_EXT | {"ai"} and e["info"] is not None and getattr(e["info"], "box", None)
+    ]
     sources = [e for e in ents if e["ext"] in SOURCE_EXT and e["info"] is not None and e["ext"] != "ai"]
     rasters.sort(key=lambda e: e["rel"])
     vectors.sort(key=lambda e: e["rel"])
@@ -550,9 +657,16 @@ def _drift(u, ents, cfg=FULL):
         ref = aspects[0]
         bad = [a for a in aspects[1:] if abs(a[1] / ref[1] - 1) > ASPECT_TOL]
         if bad:
-            out.append(_finding(u, "drift-aspect", "FAIL", [ref[0]] + [b[0] for b in bad],
-                                "aspect ratio differs: " + ", ".join("%s %.4f" % (n, a) for n, a in [ref] + bad),
-                                aspects={n: r3(a) for n, a in aspects}))
+            out.append(
+                _finding(
+                    u,
+                    "drift-aspect",
+                    "FAIL",
+                    [ref[0]] + [b[0] for b in bad],
+                    "aspect ratio differs: " + ", ".join("%s %.4f" % (n, a) for n, a in [ref] + bad),
+                    aspects={n: r3(a) for n, a in aspects},
+                )
+            )
     # D2 layout
     grids = []
     dgrids = []
@@ -576,8 +690,16 @@ def _drift(u, ents, cfg=FULL):
             if s < LAYOUT_MIN:
                 pair = tuple(sorted((grids[0][0], other[0])))
                 layout_hit.add(pair)
-                out.append(_finding(u, "drift-layout", "WARN", [grids[0][0], other[0]],
-                                    "layout occupancy agreement %.2f < %.2f" % (s, LAYOUT_MIN), similarity=r3(s)))
+                out.append(
+                    _finding(
+                        u,
+                        "drift-layout",
+                        "WARN",
+                        [grids[0][0], other[0]],
+                        "layout occupancy agreement %.2f < %.2f" % (s, LAYOUT_MIN),
+                        similarity=r3(s),
+                    )
+                )
         if cfg.get("dark_layout", True) and len(dgrids) >= 2:
             for other in dgrids[1:]:
                 pair = tuple(sorted((dgrids[0][0], other[0])))
@@ -585,10 +707,20 @@ def _drift(u, ents, cfg=FULL):
                     continue
                 s = _grid_sim(dgrids[0][1], other[1])
                 if s < DARK_LAYOUT_MIN:
-                    out.append(_finding(u, "drift-layout", "WARN", [dgrids[0][0], other[0]],
-                                        "dark-ink structure agreement %.2f < %.2f" % (s, DARK_LAYOUT_MIN), similarity=r3(s)))
+                    out.append(
+                        _finding(
+                            u,
+                            "drift-layout",
+                            "WARN",
+                            [dgrids[0][0], other[0]],
+                            "dark-ink structure agreement %.2f < %.2f" % (s, DARK_LAYOUT_MIN),
+                            similarity=r3(s),
+                        )
+                    )
     # D3 text
-    vec_tokens = [(e["rel"], text_tokens(e["info"].texts)) for e in vectors if e["info"].texts_reliable and e["info"].texts]
+    vec_tokens = [
+        (e["rel"], text_tokens(e["info"].texts)) for e in vectors if e["info"].texts_reliable and e["info"].texts
+    ]
     if "text" not in sig:
         vec_tokens, sources_t = [], []
     else:
@@ -596,7 +728,16 @@ def _drift(u, ents, cfg=FULL):
     for a, b in zip(vec_tokens, vec_tokens[1:]):
         if a[1] != b[1]:
             diff = sorted(a[1] ^ b[1])
-            out.append(_finding(u, "drift-text", "FAIL", [a[0], b[0]], "text differs between exports: %s" % ", ".join(diff[:8]), tokens=diff))
+            out.append(
+                _finding(
+                    u,
+                    "drift-text",
+                    "FAIL",
+                    [a[0], b[0]],
+                    "text differs between exports: %s" % ", ".join(diff[:8]),
+                    tokens=diff,
+                )
+            )
     for s in sources_t:
         st = text_tokens(s["info"].texts)
         if not st:
@@ -607,8 +748,16 @@ def _drift(u, ents, cfg=FULL):
             else:
                 diff = sorted(t for t in vt - st if not t.startswith("("))
             if diff:
-                out.append(_finding(u, "drift-text", "FAIL", [s["rel"], name],
-                                    "labels in %s and %s disagree: %s" % (s["rel"], name, ", ".join(diff[:8])), tokens=diff))
+                out.append(
+                    _finding(
+                        u,
+                        "drift-text",
+                        "FAIL",
+                        [s["rel"], name],
+                        "labels in %s and %s disagree: %s" % (s["rel"], name, ", ".join(diff[:8])),
+                        tokens=diff,
+                    )
+                )
     # D3 colour (global hue + spatial hue + embedded-image colour/luminance)
     colour_views = []
     for e in rasters:
@@ -630,7 +779,12 @@ def _drift(u, ents, cfg=FULL):
             if extra or missing:
                 pair = tuple(sorted((ref[0], other[0])))
                 colour_hit.add(pair)
-                reason = "hue sets differ: %s %s vs %s %s" % (ref[0], sorted(ref[1]) or "grayscale", other[0], sorted(other[1]) or "grayscale")
+                reason = "hue sets differ: %s %s vs %s %s" % (
+                    ref[0],
+                    sorted(ref[1]) or "grayscale",
+                    other[0],
+                    sorted(other[1]) or "grayscale",
+                )
                 out.append(_finding(u, "drift-colour", "FAIL", [ref[0], other[0]], reason))
         if cfg.get("spatial_colour", True):
             for r in rasters:
@@ -651,14 +805,30 @@ def _drift(u, ents, cfg=FULL):
                     miss = max(miss_rv, miss_vr)
                     if miss > HUE_SPATIAL_MAX:
                         colour_hit.add(pair)
-                        out.append(_finding(u, "drift-colour", "FAIL", [r["rel"], v["rel"]],
-                                            "spatial hue layout disagrees (%.0f%% mismatch)" % (miss * 100), mismatch=r3(miss)))
+                        out.append(
+                            _finding(
+                                u,
+                                "drift-colour",
+                                "FAIL",
+                                [r["rel"], v["rel"]],
+                                "spatial hue layout disagrees (%.0f%% mismatch)" % (miss * 100),
+                                mismatch=r3(miss),
+                            )
+                        )
                         continue
                     mae = _img_rgb_mae(rf, v["info"])
                     if mae > IMG_MAE_MAX:
                         colour_hit.add(pair)
-                        out.append(_finding(u, "drift-colour", "FAIL", [r["rel"], v["rel"]],
-                                            "embedded image colour/luminance differs (MAE %.1f > %.1f)" % (mae, IMG_MAE_MAX), mae=r1(mae)))
+                        out.append(
+                            _finding(
+                                u,
+                                "drift-colour",
+                                "FAIL",
+                                [r["rel"], v["rel"]],
+                                "embedded image colour/luminance differs (MAE %.1f > %.1f)" % (mae, IMG_MAE_MAX),
+                                mae=r1(mae),
+                            )
+                        )
             for i in range(len(vectors)):
                 if vectors[i].get("pseudo"):
                     continue
@@ -677,8 +847,16 @@ def _drift(u, ents, cfg=FULL):
                     miss = max(_spatial_hue_miss(ci.hue_grid, cj.hue_grid), _spatial_hue_miss(cj.hue_grid, ci.hue_grid))
                     if miss > HUE_SPATIAL_MAX:
                         colour_hit.add(pair)
-                        out.append(_finding(u, "drift-colour", "FAIL", [vectors[i]["rel"], vectors[j]["rel"]],
-                                            "spatial hue layout disagrees (%.0f%% mismatch)" % (miss * 100), mismatch=r3(miss)))
+                        out.append(
+                            _finding(
+                                u,
+                                "drift-colour",
+                                "FAIL",
+                                [vectors[i]["rel"], vectors[j]["rel"]],
+                                "spatial hue layout disagrees (%.0f%% mismatch)" % (miss * 100),
+                                mismatch=r3(miss),
+                            )
+                        )
     # D4 time (embedded metadata timestamps only; filesystem mtime is unreliable across git/sync)
     if "time" not in sig:
         return out
@@ -692,8 +870,15 @@ def _drift(u, ents, cfg=FULL):
         hi = max(exports, key=lambda x: x[1][0])
         slack = NAIVE_SLACK if (lo[1][1] or hi[1][1]) else 0.0
         if hi[1][0] - lo[1][0] > TIME_WINDOW + slack:
-            out.append(_finding(u, "drift-time", "WARN", [lo[0], hi[0]],
-                                "%s was exported %.1f h after %s" % (hi[0], (hi[1][0] - lo[1][0]) / 3600, lo[0])))
+            out.append(
+                _finding(
+                    u,
+                    "drift-time",
+                    "WARN",
+                    [lo[0], hi[0]],
+                    "%s was exported %.1f h after %s" % (hi[0], (hi[1][0] - lo[1][0]) / 3600, lo[0]),
+                )
+            )
     if exports:
         newest = max(t[0] for _, t in exports)
         naive = any(t[1] for _, t in exports)
@@ -703,6 +888,13 @@ def _drift(u, ents, cfg=FULL):
                 continue
             slack = NAIVE_SLACK if (naive or t[1]) else 0.0
             if t[0] > newest + STALE_WINDOW + slack:
-                out.append(_finding(u, "drift-time", "WARN", [s["rel"]],
-                                    "%s was edited %.1f h after the newest export" % (s["rel"], (t[0] - newest) / 3600)))
+                out.append(
+                    _finding(
+                        u,
+                        "drift-time",
+                        "WARN",
+                        [s["rel"]],
+                        "%s was edited %.1f h after the newest export" % (s["rel"], (t[0] - newest) / 3600),
+                    )
+                )
     return out

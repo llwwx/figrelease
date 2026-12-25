@@ -6,6 +6,7 @@ mean +- std over seeds.
 
     python benchmarks/run_ablation.py --engine reference   # the frozen ablation engine
 """
+
 from __future__ import annotations
 
 import argparse
@@ -132,11 +133,24 @@ def main(argv=None):
         if not r["label"]["defects"]:
             for c in r["codes"]["Full model"]:
                 clean_fp[c] = clean_fp.get(c, 0) + 1
-    missed = [r["path"] for r in rows if r["label"]["defects"] and not any(
-        CODES[c] & set(r["codes"]["Full model"]) for c in r["label"]["defects"])]
-    out = {"engine": a.engine, "bundles": len(rows), "seeds": seeds, "heldout_seeds": heldout, "wall_s": wall,
-           "parse_s_total": sum(r["parse_s"] for r in rows), "table": table, "table_heldout": table_heldout,
-           "attribution": attrib, "clean_false_alarms": clean_fp, "missed": missed}
+    missed = [
+        r["path"]
+        for r in rows
+        if r["label"]["defects"] and not any(CODES[c] & set(r["codes"]["Full model"]) for c in r["label"]["defects"])
+    ]
+    out = {
+        "engine": a.engine,
+        "bundles": len(rows),
+        "seeds": seeds,
+        "heldout_seeds": heldout,
+        "wall_s": wall,
+        "parse_s_total": sum(r["parse_s"] for r in rows),
+        "table": table,
+        "table_heldout": table_heldout,
+        "attribution": attrib,
+        "clean_false_alarms": clean_fp,
+        "missed": missed,
+    }
     if a.save_rows:
         out["rows"] = rows
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
@@ -168,29 +182,57 @@ def _aggregate(rows, seeds):
 
 def format_markdown(out):
     lines = ["# Ablation Results (%d bundles, engine=%s)" % (out["bundles"], out["engine"]), ""]
-    for title, tbl in [("All seeds (%s)" % ", ".join(out["seeds"]), out["table"]),
-                       ("Held-out seeds (%s)" % ", ".join(out.get("heldout_seeds", [])), out.get("table_heldout", {}))]:
+    for title, tbl in [
+        ("All seeds (%s)" % ", ".join(out["seeds"]), out["table"]),
+        ("Held-out seeds (%s)" % ", ".join(out.get("heldout_seeds", [])), out.get("table_heldout", {})),
+    ]:
         if not tbl:
             continue
-        lines += ["## " + title, "",
-                  "| Config | Drift R | Drift FPR | Drift F1 | Pseudo R | Low-DPI R | Low-DPI FPR | Slot R | Slot FPR | TeX R | Clean Pass |",
-                  "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
+        lines += [
+            "## " + title,
+            "",
+            "| Config | Drift R | Drift FPR | Drift F1 | Pseudo R | Low-DPI R | Low-DPI FPR | Slot R | Slot FPR | TeX R | Clean Pass |",
+            "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+        ]
         for name in CONFIGS:
             if name not in tbl:
                 continue
             t = tbl[name]
-            lines.append("| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |" % (
-                name, fmt(t["drift"]["recall"]), fmt(t["drift"]["fpr"]), fmt(t["drift"]["f1"]),
-                fmt(t["pseudo"]["recall"]), fmt(t["lowdpi"]["recall"]), fmt(t["lowdpi"]["fpr"]),
-                fmt(t["slot"]["recall"]), fmt(t["slot"]["fpr"]), fmt(t["tex"]["recall"]), fmt(t["clean_pass"])))
+            lines.append(
+                "| %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |"
+                % (
+                    name,
+                    fmt(t["drift"]["recall"]),
+                    fmt(t["drift"]["fpr"]),
+                    fmt(t["drift"]["f1"]),
+                    fmt(t["pseudo"]["recall"]),
+                    fmt(t["lowdpi"]["recall"]),
+                    fmt(t["lowdpi"]["fpr"]),
+                    fmt(t["slot"]["recall"]),
+                    fmt(t["slot"]["fpr"]),
+                    fmt(t["tex"]["recall"]),
+                    fmt(t["clean_pass"]),
+                )
+            )
         lines.append("")
-    lines += ["## Drift Attribution (Full Model)", "",
-              "| Mutation | N | Detected | Aspect | Layout | Text | Colour | Time |",
-              "|---|---:|---:|---:|---:|---:|---:|---:|"]
+    lines += [
+        "## Drift Attribution (Full Model)",
+        "",
+        "| Mutation | N | Detected | Aspect | Layout | Text | Colour | Time |",
+        "|---|---:|---:|---:|---:|---:|---:|---:|",
+    ]
     for k, v in sorted(out["attribution"].items()):
-        lines.append("| %s | %d | %d | %d | %d | %d | %d | %d |" % (
-            k, v["n"], v["detected"], v["aspect"], v["layout"], v["text"], v["colour"], v["time"]))
-    lines += ["", "Clean false alarms: `%s`" % out["clean_false_alarms"], "", "Missed bundles: %d" % len(out["missed"]), ""]
+        lines.append(
+            "| %s | %d | %d | %d | %d | %d | %d | %d |"
+            % (k, v["n"], v["detected"], v["aspect"], v["layout"], v["text"], v["colour"], v["time"])
+        )
+    lines += [
+        "",
+        "Clean false alarms: `%s`" % out["clean_false_alarms"],
+        "",
+        "Missed bundles: %d" % len(out["missed"]),
+        "",
+    ]
     return "\n".join(lines)
 
 
@@ -199,13 +241,42 @@ def fmt(m):
 
 
 def print_table(out):
-    print("bundles=%d seeds=%s wall=%.1fs parse=%.1fs" % (out["bundles"], ",".join(out["seeds"]), out["wall_s"], out["parse_s_total"]))
-    hdr = ["config", "drift R", "drift FPR", "drift F1", "pseudo R", "lowdpi R", "lowdpi FPR", "slot R", "slot FPR", "tex R", "clean pass"]
+    print(
+        "bundles=%d seeds=%s wall=%.1fs parse=%.1fs"
+        % (out["bundles"], ",".join(out["seeds"]), out["wall_s"], out["parse_s_total"])
+    )
+    hdr = [
+        "config",
+        "drift R",
+        "drift FPR",
+        "drift F1",
+        "pseudo R",
+        "lowdpi R",
+        "lowdpi FPR",
+        "slot R",
+        "slot FPR",
+        "tex R",
+        "clean pass",
+    ]
     print(" | ".join(hdr))
     for name, t in out["table"].items():
-        print(" | ".join([name, fmt(t["drift"]["recall"]), fmt(t["drift"]["fpr"]), fmt(t["drift"]["f1"]), fmt(t["pseudo"]["recall"]),
-                          fmt(t["lowdpi"]["recall"]), fmt(t["lowdpi"]["fpr"]), fmt(t["slot"]["recall"]), fmt(t["slot"]["fpr"]),
-                          fmt(t["tex"]["recall"]), fmt(t["clean_pass"])]))
+        print(
+            " | ".join(
+                [
+                    name,
+                    fmt(t["drift"]["recall"]),
+                    fmt(t["drift"]["fpr"]),
+                    fmt(t["drift"]["f1"]),
+                    fmt(t["pseudo"]["recall"]),
+                    fmt(t["lowdpi"]["recall"]),
+                    fmt(t["lowdpi"]["fpr"]),
+                    fmt(t["slot"]["recall"]),
+                    fmt(t["slot"]["fpr"]),
+                    fmt(t["tex"]["recall"]),
+                    fmt(t["clean_pass"]),
+                ]
+            )
+        )
     print("\nattribution (full model):")
     for k, v in sorted(out["attribution"].items()):
         print("  %-18s n=%3d det=%3d  " % (k, v["n"], v["detected"]) + " ".join("%s=%d" % (s, v[s]) for s in SIGNALS))

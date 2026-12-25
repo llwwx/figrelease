@@ -1,4 +1,5 @@
 """CLI exit codes, report renderers (JSON/SVG/Manifest), and parser edge cases."""
+
 from __future__ import annotations
 
 import base64
@@ -22,18 +23,20 @@ def test_cli_exit_codes_and_outputs(tmp_path, capsys):
     # Healthy passes --strict -> 0
     svg_out = tmp_path / "dash.svg"
     man_out = tmp_path / "manifest.md"
-    rc = main([
-        "audit",
-        str(ROOT / "examples/healthy/figures"),
-        "--tex",
-        str(ROOT / "examples/healthy/manuscript.tex"),
-        "--strict",
-        "--json",
-        "--svg",
-        str(svg_out),
-        "--manifest",
-        str(man_out),
-    ])
+    rc = main(
+        [
+            "audit",
+            str(ROOT / "examples/healthy/figures"),
+            "--tex",
+            str(ROOT / "examples/healthy/manuscript.tex"),
+            "--strict",
+            "--json",
+            "--svg",
+            str(svg_out),
+            "--manifest",
+            str(man_out),
+        ]
+    )
     assert rc == 0
     rep = json.loads(capsys.readouterr().out)
     assert rep["summary"]["pass"] is True
@@ -94,7 +97,9 @@ def test_compressed_drawio_and_notebook_sources(tmp_path):
     co = zlib.compressobj(wbits=-15)
     blob = base64.b64encode(co.compress(inner.encode("utf-8")) + co.flush()).decode("ascii")
     dio = tmp_path / "Fig1.drawio"
-    dio.write_text(f'<mxfile modified="2026-11-02T08:00:00Z"><diagram id="d1">{blob}</diagram></mxfile>', encoding="utf-8")
+    dio.write_text(
+        f'<mxfile modified="2026-11-02T08:00:00Z"><diagram id="d1">{blob}</diagram></mxfile>', encoding="utf-8"
+    )
     si = parse_source(str(dio))
     assert si.labels_exact is True
     assert si.texts == ["Spectral Head"]
@@ -102,7 +107,10 @@ def test_compressed_drawio_and_notebook_sources(tmp_path):
 
     # Jupyter notebook source
     nb = tmp_path / "Fig2.ipynb"
-    nb.write_text(json.dumps({"cells": [{"cell_type": "code", "source": ["%matplotlib inline\n", 'xlabel = "Reflectance"\n']}]}), encoding="utf-8")
+    nb.write_text(
+        json.dumps({"cells": [{"cell_type": "code", "source": ["%matplotlib inline\n", 'xlabel = "Reflectance"\n']}]}),
+        encoding="utf-8",
+    )
     ni = parse_source(str(nb))
     assert "Reflectance" in ni.texts
 

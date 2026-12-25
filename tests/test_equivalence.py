@@ -1,4 +1,5 @@
 """Equivalence tests (v2 core vs frozen v1 reference oracle) and zero-dependency AST audit."""
+
 from __future__ import annotations
 
 import ast

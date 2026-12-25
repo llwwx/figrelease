@@ -1,4 +1,5 @@
 """Build space/demo_data.js from examples/healthy and examples/broken for offline browser demos."""
+
 from __future__ import annotations
 
 import base64

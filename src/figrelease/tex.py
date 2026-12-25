@@ -1,4 +1,5 @@
 """LaTeX manuscript parsing: figure environments, \\includegraphics widths, labels."""
+
 from __future__ import annotations
 
 import re

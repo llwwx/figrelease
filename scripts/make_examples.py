@@ -5,6 +5,7 @@ bundle (the editable-source slot). The broken bundle replays the classic
 revision accidents: re-exported only one format, stretched a small bitmap,
 wrapped a bitmap in EPS, edited the draw.io file without re-exporting.
 """
+
 from __future__ import annotations
 
 import os
@@ -134,7 +135,7 @@ def main(stem="{stem}", formats=("png", "eps"), dpi=600):
     plt.close(fig)
 '''
 
-DRAWIO = '''<mxfile host="app.diagrams.net" modified="{modified}" agent="figrelease-examples" version="24.7.17">
+DRAWIO = """<mxfile host="app.diagrams.net" modified="{modified}" agent="figrelease-examples" version="24.7.17">
   <diagram id="d1" name="Page-1">
     <mxGraphModel dx="800" dy="400" grid="1" gridSize="10" page="0">
       <root>
@@ -145,7 +146,7 @@ DRAWIO = '''<mxfile host="app.diagrams.net" modified="{modified}" agent="figrele
     </mxGraphModel>
   </diagram>
 </mxfile>
-'''
+"""
 
 
 def drawio(boxes, modified):
@@ -153,7 +154,9 @@ def drawio(boxes, modified):
     for i, (label, x, y, w, h) in enumerate(boxes):
         cells.append(
             '        <mxCell id="b%d" value="%s" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dfe6f2;strokeColor=#36507a;" vertex="1" parent="1">\n'
-            '          <mxGeometry x="%d" y="%d" width="%d" height="%d" as="geometry"/>\n        </mxCell>' % (i, label, x, y, w, h))
+            '          <mxGeometry x="%d" y="%d" width="%d" height="%d" as="geometry"/>\n        </mxCell>'
+            % (i, label, x, y, w, h)
+        )
     return DRAWIO.format(modified=modified, cells="\n".join(cells))
 
 
@@ -204,7 +207,13 @@ TEX = r"""\documentclass[journal]{{IEEEtran}}
 
 def fig_env(star, inc, label):
     env = "figure*" if star else "figure"
-    return "\\begin{%s}[t]\n  \\centering\n  %s\n  \\caption{%s}\n  \\label{fig:%s}\n\\end{%s}\n" % (env, inc, label, label, env)
+    return "\\begin{%s}[t]\n  \\centering\n  %s\n  \\caption{%s}\n  \\label{fig:%s}\n\\end{%s}\n" % (
+        env,
+        inc,
+        label,
+        label,
+        env,
+    )
 
 
 def healthy():
@@ -224,10 +233,12 @@ def healthy():
     export(src3, figs, "Fig3", ["png", "pdf"], t)
     write(os.path.join(figs, "Fig4.drawio"), drawio(BOXES_NEW, iso(t - 60)), t - 60)
     export(DIAGRAM.format(stem="Fig4", boxes=BOXES_NEW), figs, "Fig4", ["png", "eps"], t)
-    body = (fig_env(False, r"\includegraphics[width=\columnwidth]{Fig1}", "Fig1")
-            + fig_env(True, r"\includegraphics[width=\textwidth]{Fig2}", "Fig2")
-            + fig_env(False, r"\includegraphics[width=\columnwidth]{Fig3}", "Fig3")
-            + fig_env(False, r"\includegraphics[width=\columnwidth]{Fig4}", "Fig4"))
+    body = (
+        fig_env(False, r"\includegraphics[width=\columnwidth]{Fig1}", "Fig1")
+        + fig_env(True, r"\includegraphics[width=\textwidth]{Fig2}", "Fig2")
+        + fig_env(False, r"\includegraphics[width=\columnwidth]{Fig3}", "Fig3")
+        + fig_env(False, r"\includegraphics[width=\columnwidth]{Fig4}", "Fig4")
+    )
     write(os.path.join(out, "manuscript.tex"), TEX.format(body=body), t)
 
 
@@ -269,12 +280,14 @@ def broken():
     shutil.copy(os.path.join(figs, "Fig5.png"), os.path.join(figs, "draft plot.png"))
     for name in ("fig_05.png", "draft plot.png"):
         os.utime(os.path.join(figs, name), (t, t))
-    body = (fig_env(False, r"\includegraphics[width=\columnwidth]{Fig1}", "Fig1")
-            + fig_env(True, r"\includegraphics[width=\textwidth]{Fig2}", "Fig2")
-            + fig_env(False, r"\includegraphics[width=\columnwidth]{Fig3}", "Fig3")
-            + fig_env(False, r"\includegraphics[width=\columnwidth]{Fig4}", "Fig4")
-            + fig_env(False, r"\includegraphics[width=\columnwidth,height=4cm]{Fig5}", "Fig5")
-            + fig_env(False, r"\includegraphics[width=\columnwidth]{Fig6}", "Fig6"))
+    body = (
+        fig_env(False, r"\includegraphics[width=\columnwidth]{Fig1}", "Fig1")
+        + fig_env(True, r"\includegraphics[width=\textwidth]{Fig2}", "Fig2")
+        + fig_env(False, r"\includegraphics[width=\columnwidth]{Fig3}", "Fig3")
+        + fig_env(False, r"\includegraphics[width=\columnwidth]{Fig4}", "Fig4")
+        + fig_env(False, r"\includegraphics[width=\columnwidth,height=4cm]{Fig5}", "Fig5")
+        + fig_env(False, r"\includegraphics[width=\columnwidth]{Fig6}", "Fig6")
+    )
     write(os.path.join(out, "manuscript.tex"), TEX.format(body=body), t)
 
 
@@ -282,7 +295,9 @@ if __name__ == "__main__":
     sys.dont_write_bytecode = True
     healthy()
     broken()
-    print(textwrap.dedent("""\
+    print(
+        textwrap.dedent("""\
         examples regenerated:
           examples/healthy  (4 figures, all slots, consistent)
-          examples/broken   (drift, low dpi, pseudo-vector, stale draw.io, slots, naming)"""))
+          examples/broken   (drift, low dpi, pseudo-vector, stale draw.io, slots, naming)""")
+    )

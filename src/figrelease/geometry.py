@@ -1,4 +1,5 @@
 """Coarse occupancy canvas shared by vector interpreters, plus text tokenisation."""
+
 from __future__ import annotations
 
 import math
@@ -76,7 +77,7 @@ class Canvas:
 
     def mark_cell(self, gx, gy, dark=None, hue=None):
         self.cells[gy][gx] = 1
-        if (self._cur_dark if dark is None else dark):
+        if self._cur_dark if dark is None else dark:
             self.dark[gy][gx] = 1
         h = self._cur_hue if hue is None else hue
         if h is not None:
@@ -188,20 +189,69 @@ def text_tokens(texts):
 
 
 GLYPH_NAMES = {
-    "space": " ", "exclam": "!", "quotedbl": '"', "numbersign": "#", "dollar": "$",
-    "percent": "%", "ampersand": "&", "quotesingle": "'", "quoteright": "'", "quoteleft": "'",
-    "quotedblleft": '"', "quotedblright": '"', "parenleft": "(", "parenright": ")",
-    "asterisk": "*", "plus": "+", "comma": ",", "hyphen": "-", "minus": "-",
-    "endash": "-", "emdash": "-", "period": ".", "slash": "/", "colon": ":",
-    "semicolon": ";", "less": "<", "equal": "=", "greater": ">", "question": "?",
-    "at": "@", "bracketleft": "[", "backslash": "\\", "bracketright": "]",
-    "asciicircum": "^", "underscore": "_", "grave": "`", "braceleft": "{",
-    "bar": "|", "braceright": "}", "asciitilde": "~", "zero": "0", "one": "1",
-    "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7",
-    "eight": "8", "nine": "9",
-    "fi": "fi", "fl": "fl", "ff": "ff", "ffi": "ffi", "ffl": "ffl",
-    "f_i": "fi", "f_l": "fl", "f_f": "ff", "f_f_i": "ffi", "f_f_l": "ffl",
-    "bullet": "*", "multiply": "x", "divide": "/",
+    "space": " ",
+    "exclam": "!",
+    "quotedbl": '"',
+    "numbersign": "#",
+    "dollar": "$",
+    "percent": "%",
+    "ampersand": "&",
+    "quotesingle": "'",
+    "quoteright": "'",
+    "quoteleft": "'",
+    "quotedblleft": '"',
+    "quotedblright": '"',
+    "parenleft": "(",
+    "parenright": ")",
+    "asterisk": "*",
+    "plus": "+",
+    "comma": ",",
+    "hyphen": "-",
+    "minus": "-",
+    "endash": "-",
+    "emdash": "-",
+    "period": ".",
+    "slash": "/",
+    "colon": ":",
+    "semicolon": ";",
+    "less": "<",
+    "equal": "=",
+    "greater": ">",
+    "question": "?",
+    "at": "@",
+    "bracketleft": "[",
+    "backslash": "\\",
+    "bracketright": "]",
+    "asciicircum": "^",
+    "underscore": "_",
+    "grave": "`",
+    "braceleft": "{",
+    "bar": "|",
+    "braceright": "}",
+    "asciitilde": "~",
+    "zero": "0",
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "fi": "fi",
+    "fl": "fl",
+    "ff": "ff",
+    "ffi": "ffi",
+    "ffl": "ffl",
+    "f_i": "fi",
+    "f_l": "fl",
+    "f_f": "ff",
+    "f_f_i": "ffi",
+    "f_f_l": "ffl",
+    "bullet": "*",
+    "multiply": "x",
+    "divide": "/",
 }
 
 

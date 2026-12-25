@@ -1,25 +1,37 @@
 <div align="center">
 
-# `figrelease`
+<img src="assets/banner.svg" width="960" alt="figrelease · Check every export at its print width.">
 
-**Catch stale figure exports, ineffective DPI, and missing editable sources before submission.**
+**Catch stale exports, false DPI labels and missing LaTeX figures before submission.**
 
-[![CI](https://github.com/llwwx/figrelease/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/figrelease/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-36507a.svg)](pyproject.toml)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-2a8c82.svg)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-6b7385.svg)](LICENSE)
+<img src="assets/badges.svg" height="22" alt="figrelease 1.0.0 · Python · stdlib · Ruff">
 
-**English** · [简体中文](README.zh-CN.md) · [Browser Demo (`space/`)](space/index.html)
+**English** · [简体中文](README.zh-CN.md) · [CI](https://github.com/llwwx/figrelease/actions/workflows/ci.yml) · [License](LICENSE)
 
-[Quickstart](#quickstart) · [Architecture](#architecture) · [Benchmark](#benchmark--ablation-study-960-bundles-3-seeds) · [Browser demo](#offline-browser-demo-space)
-
-<img src="docs/figures/dashboard_broken.svg" alt="figrelease SVG acceptance dashboard on examples/broken" width="840"/>
+[Why figrelease?](#why-figrelease) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
 
 </div>
 
+## Why figrelease?
+
+
+During camera-ready revision, scientific figures quietly break in ways that LaTeX compilation and standard DPI checkers never catch:
+
+- **Cross-format version drift**: you update `Fig1.py` or `Fig4.drawio` and re-export the PNG, forgetting the EPS/PDF—the manuscript PDF and the journal's production archive silently ship **two different versions of the same figure**.
+- **Forged or meaningless DPI headers**: Photoshop or Pillow writes `800 dpi` in the PNG `pHYs` chunk, while the actual `900 px` bitmap stretched across a `7.16 in` `\textwidth` double-column float prints at **`125.7 dpi`**.
+- **Pseudo-vector wrappers**: a low-resolution raster bitmap wrapped inside `.eps` or `.pdf` passes naive extension checks while printing blurry.
+- **Unreliable filesystem timestamps**: `git checkout`, archive extraction, Overleaf sync, and PNG optimizers (`optipng`) rewrite filesystem `mtime`, making `mtime`-based staleness checks fail on clean bundles (**50% clean-bundle false alarms** on our benchmark) while missing checked-out drift.
+- **Manuscript & packaging drift**: broken `\includegraphics` paths, forced non-proportional `width=`+`height=` distortion, missing editable sources, duplicate figure-ID collisions (`Fig5.png` vs `fig_05.png`), orphan figures, and unsafe filenames.
+
+`figrelease` audits the entire submission folder + `.tex` manuscript in **pure Python stdlib** (zero runtime dependencies—no Pillow, Ghostscript, Poppler, or NumPy required).
+
 ---
 
-## Quickstart
+<p align="center">
+  <img src="assets/concept.svg" width="960" alt="The same printed width exposes a low-resolution export">
+</p>
+
+## Quick start
 
 Requires Python 3.10+ and Git. No image-processing dependencies are needed at runtime.
 
@@ -80,19 +92,46 @@ Healthy bundle (`examples/healthy`, passes `--strict` with `0 FAIL, 0 WARN`):
 
 ---
 
-## Why `figrelease`?
+<p align="center">
+  <img src="assets/demo.svg" width="960" alt="examples/broken · manuscript.tex">
+</p>
 
-During camera-ready revision, scientific figures quietly break in ways that LaTeX compilation and standard DPI checkers never catch:
+Run the illustrated command in `examples/broken/`. See the [complete dashboard](docs/figures/dashboard_broken.svg) for the remaining findings.
 
-- **Cross-format version drift**: you update `Fig1.py` or `Fig4.drawio` and re-export the PNG, forgetting the EPS/PDF—the manuscript PDF and the journal's production archive silently ship **two different versions of the same figure**.
-- **Forged or meaningless DPI headers**: Photoshop or Pillow writes `800 dpi` in the PNG `pHYs` chunk, while the actual `900 px` bitmap stretched across a `7.16 in` `\textwidth` double-column float prints at **`125.7 dpi`**.
-- **Pseudo-vector wrappers**: a low-resolution raster bitmap wrapped inside `.eps` or `.pdf` passes naive extension checks while printing blurry.
-- **Unreliable filesystem timestamps**: `git checkout`, archive extraction, Overleaf sync, and PNG optimizers (`optipng`) rewrite filesystem `mtime`, making `mtime`-based staleness checks fail on clean bundles (**50% clean-bundle false alarms** on our benchmark) while missing checked-out drift.
-- **Manuscript & packaging drift**: broken `\includegraphics` paths, forced non-proportional `width=`+`height=` distortion, missing editable sources, duplicate figure-ID collisions (`Fig5.png` vs `fig_05.png`), orphan figures, and unsafe filenames.
+## Reading the result
 
-`figrelease` audits the entire submission folder + `.tex` manuscript in **pure Python stdlib** (zero runtime dependencies—no Pillow, Ghostscript, Poppler, or NumPy required).
+Divide exported pixels by the physical width requested in the manuscript. Raising only the DPI metadata leaves this result unchanged. Re-export the figure at the required dimensions and rerun the audit.
 
----
+```python
+from figrelease.audit import audit
+
+report = audit(["examples/broken/figures"], tex="examples/broken/manuscript.tex")
+bad = [f for f in report["findings"] if f["code"] == "low-dpi"]
+fig2 = next(f for f in bad if f["unit"] == "fig2")
+assert fig2["data"]["eff"] == 125.7
+```
+
+After installing the package, this command can gate a CI job.
+
+```bash
+figrelease audit examples/healthy/figures --tex examples/healthy/manuscript.tex --strict
+```
+
+## Input, output and exit codes
+
+| Item | Contract |
+| --- | --- |
+| `audit PATH...` | Files or directories. Use `--tex` to specify the manuscript explicitly. |
+| `--width` / `--kind` | Positive physical length. Override a class with `fig2=line`, `mixed` or `photo`. |
+| `--svg` / `--manifest` | Write the dashboard and manifest to separate paths outside the audited source files. |
+
+`0` accepted · `1` FAIL or WARN under `--strict` · `2` invalid request or file error.
+
+Selected `data` fields from the `fig2` finding
+
+```json
+{"eff":125.7,"threshold":600,"width_in":7.16}
+```
 
 ## Architecture
 
@@ -185,6 +224,21 @@ python scripts/make_figures.py                                # regenerate 800 d
 - **False drift alarm:** use the dashboard and visual/manual review; the benchmark is a controlled synthetic defect corpus, not a guarantee for every scientific figure.
 
 Contribute a minimal fixture and expected audit result; run the test suite and preserve the [frozen oracle](benchmarks/reference/figrelease_ref/) and [design rules](AGENTS.md).
+
+## Release checks
+
+Run from a fresh checkout in an isolated environment. See the [workflow](.github/workflows/ci.yml) for the full platform matrix.
+
+Install Node.js for the browser parity tests.
+
+```bash
+python -m pip install ".[dev]" build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m pytest -v
+python -m build
+python tools/check_release.py dist
+```
 
 ## License
 

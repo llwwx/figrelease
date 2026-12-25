@@ -1,4 +1,5 @@
 """Property-based tests (Hypothesis) for decoders, geometry, normalisation, and invariants."""
+
 from __future__ import annotations
 
 import struct
@@ -39,7 +40,9 @@ def _paeth(a: int, b: int, c: int) -> int:
     return c
 
 
-def _encode_png(rows: list[bytes], width: int, height: int, color_type: int, filters: list[int], palette: bytes = b"") -> bytes:
+def _encode_png(
+    rows: list[bytes], width: int, height: int, color_type: int, filters: list[int], palette: bytes = b""
+) -> bytes:
     bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[color_type]
     stride = width * bpp
     raw = bytearray()

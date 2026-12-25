@@ -1,7 +1,8 @@
 """Speed, peak-memory, parity, and SLOC benchmark: refactored v2 vs frozen v1 reference.
 
-    python benchmarks/run_perf.py
+python benchmarks/run_perf.py
 """
+
 from __future__ import annotations
 
 import gc
@@ -99,8 +100,8 @@ def main():
     tracemalloc.stop()
 
     print(
-        f"\nFig2.png (4296x1440) peak memory: ref={big_ref_mem/(1024*1024):.1f} MB  "
-        f"v2={big_new_mem/(1024*1024):.1f} MB  reduction={big_ref_mem/max(big_new_mem,1):.1f}x",
+        f"\nFig2.png (4296x1440) peak memory: ref={big_ref_mem / (1024 * 1024):.1f} MB  "
+        f"v2={big_new_mem / (1024 * 1024):.1f} MB  reduction={big_ref_mem / max(big_new_mem, 1):.1f}x",
         flush=True,
     )
 

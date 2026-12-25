@@ -1,4 +1,5 @@
 """Count modules, physical lines, and logical SLOC (no blanks/comments/docstrings)."""
+
 from __future__ import annotations
 
 import ast

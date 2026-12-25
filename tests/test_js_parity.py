@@ -1,4 +1,5 @@
 """Node 24 Python <-> JS equivalence tests for space/figrelease.js."""
+
 from __future__ import annotations
 
 import json

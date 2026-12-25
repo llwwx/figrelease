@@ -1,4 +1,5 @@
 """Editable source files: draw.io diagrams, plotting scripts, notebooks."""
+
 from __future__ import annotations
 
 import ast
@@ -110,9 +111,7 @@ def parse_script(path):
     elif ext == "ipynb":
         try:
             nb = json.loads(text)
-            code = "\n".join(
-                "".join(c.get("source", [])) for c in nb.get("cells", []) if c.get("cell_type") == "code"
-            )
+            code = "\n".join("".join(c.get("source", [])) for c in nb.get("cells", []) if c.get("cell_type") == "code")
             code = "\n".join(line for line in code.splitlines() if not line.lstrip().startswith(("%", "!")))
             info.texts = _py_strings(code)
         except (ValueError, AttributeError):

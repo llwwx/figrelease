@@ -1,5 +1,7 @@
 """Fig2: ablation bars. Run: python Fig2.py"""
+
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 

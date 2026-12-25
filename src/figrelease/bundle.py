@@ -1,4 +1,5 @@
 """Figure-number normalisation and slot grouping."""
+
 from __future__ import annotations
 
 import os
@@ -6,7 +7,26 @@ import re
 
 RASTER_EXT = {"png", "tif", "tiff", "jpg", "jpeg"}
 VECTOR_EXT = {"eps", "ps", "pdf", "svg", "svgz"}
-SOURCE_EXT = {"drawio", "dio", "ai", "py", "ipynb", "m", "r", "jl", "pptx", "ppt", "vsdx", "odg", "afdesign", "psd", "xcf", "fig", "opj", "pzfx"}
+SOURCE_EXT = {
+    "drawio",
+    "dio",
+    "ai",
+    "py",
+    "ipynb",
+    "m",
+    "r",
+    "jl",
+    "pptx",
+    "ppt",
+    "vsdx",
+    "odg",
+    "afdesign",
+    "psd",
+    "xcf",
+    "fig",
+    "opj",
+    "pzfx",
+}
 KNOWN_EXT = RASTER_EXT | VECTOR_EXT | SOURCE_EXT | {"tex"}
 
 _PREFIX_RE = re.compile(r"^(?:fig|figure)[\s_\-.]*0*(\d+)(?:[\s_\-.]*([a-z])(?![a-z0-9]))?", re.I)

@@ -3,6 +3,7 @@ from benchmarks/results/ablation.json and benchmarks/results/perf.json.
 
 Uses the shared palette from docs/style.md and src/figrelease/report.py.
 """
+
 from __future__ import annotations
 
 import json
@@ -109,8 +110,15 @@ def make_ablation_figure():
         for j in range(len(sigs)):
             val = mat[i, j]
             if val > 0:
-                ax2.text(j, i, f"{int(round(val * 100))}", ha="center", va="center",
-                         fontsize=5.8, color="#ffffff" if val >= 0.55 else INK)
+                ax2.text(
+                    j,
+                    i,
+                    f"{int(round(val * 100))}",
+                    ha="center",
+                    va="center",
+                    fontsize=5.8,
+                    color="#ffffff" if val >= 0.55 else INK,
+                )
     ax2.set_title("(b) Signal attribution by mutation (%)", loc="left", fontsize=8.5, fontweight="bold")
     cbar = fig.colorbar(im, ax=ax2, fraction=0.04, pad=0.03)
     cbar.ax.tick_params(labelsize=6.5)
@@ -164,7 +172,9 @@ def make_perf_figure():
     ax1.grid(axis="y", color=RULE, linewidth=0.5, linestyle="--")
     ax1.set_axisbelow(True)
     for i, (r, v) in enumerate(zip(ref_t, v2_t)):
-        ax1.text(i, max(r, v) * 1.22, f"{r / v:.1f}x", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color=PASS)
+        ax1.text(
+            i, max(r, v) * 1.22, f"{r / v:.1f}x", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color=PASS
+        )
     ax1.set_ylim(0.03, 55)
     ax1.legend(loc="upper center", frameon=True, facecolor=PANEL, edgecolor=RULE, fontsize=6.5)
 
@@ -195,7 +205,9 @@ def make_perf_figure():
     ax2.grid(axis="y", color=RULE, linewidth=0.5, linestyle="--")
     ax2.set_axisbelow(True)
     for i, (r, v) in enumerate(zip(m_ref, m_v2)):
-        ax2.text(i, max(r, v) * 1.25, f"{r / v:.0f}x", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color=PASS)
+        ax2.text(
+            i, max(r, v) * 1.25, f"{r / v:.0f}x", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color=PASS
+        )
     ax2.set_ylim(0.5, 1600)
     ax2.legend(loc="upper right", frameon=True, facecolor=PANEL, edgecolor=RULE, fontsize=6.5)
 

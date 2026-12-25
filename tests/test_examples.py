@@ -1,4 +1,5 @@
 """End-to-end verification of the bundled healthy and broken examples."""
+
 from __future__ import annotations
 
 import json

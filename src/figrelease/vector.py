@@ -4,6 +4,7 @@ Each parser returns a VectorInfo with the page box, a coarse occupancy grid of
 painted marks, painted colours, text strings, embedded raster images and font
 embedding status.
 """
+
 from __future__ import annotations
 
 import base64
@@ -393,7 +394,13 @@ class PSInterp:
                 canvas.point(*apply(self.ctm, x + gx_ * fs, y + gy_ * fs))
         adv_local = 0.6 * fs
         self.cur = (x + adv_local, y)
-        self.last_glyph = (p0[0] + ux * adv_local * max(scale, 1e-9), p0[1] + uy * adv_local * max(scale, 1e-9), ux, uy, fs_p)
+        self.last_glyph = (
+            p0[0] + ux * adv_local * max(scale, 1e-9),
+            p0[1] + uy * adv_local * max(scale, 1e-9),
+            ux,
+            uy,
+            fs_p,
+        )
         if ch:
             self.text_buf.append(ch)
         self.info.glyphs += 1
@@ -518,8 +525,15 @@ class PSInterp:
             self.path, self.sub, self.painted = saved
         elif op == "rectclip":
             x, y, w, h = self.pop_nums(4)
-            pts = [apply(self.ctm, x, y), apply(self.ctm, x + w, y), apply(self.ctm, x + w, y + h), apply(self.ctm, x, y + h)]
-            self.info.canvas.intersect_clip([min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)])
+            pts = [
+                apply(self.ctm, x, y),
+                apply(self.ctm, x + w, y),
+                apply(self.ctm, x + w, y + h),
+                apply(self.ctm, x, y + h),
+            ]
+            self.info.canvas.intersect_clip(
+                [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+            )
         elif op == "translate":
             tx, ty = self.pop_nums(2)
             self.ctm = mat_mul([1, 0, 0, 1, tx, ty], self.ctm)
@@ -535,10 +549,23 @@ class PSInterp:
                 self.ctm = mat_mul([float(v) if isinstance(v, float) else 0.0 for v in m], self.ctm)
         elif op == "gsave":
             cb = list(self.info.canvas.clip_box) if self.info.canvas.clip_box is not None else None
-            self.gstack.append((list(self.ctm), self.colour, self.font_size, list(self.path), list(self.sub), self.cur, self.painted, cb))
+            self.gstack.append(
+                (
+                    list(self.ctm),
+                    self.colour,
+                    self.font_size,
+                    list(self.path),
+                    list(self.sub),
+                    self.cur,
+                    self.painted,
+                    cb,
+                )
+            )
         elif op == "grestore":
             if self.gstack:
-                self.ctm, self.colour, self.font_size, self.path, self.sub, self.cur, self.painted, cb = self.gstack.pop()
+                self.ctm, self.colour, self.font_size, self.path, self.sub, self.cur, self.painted, cb = (
+                    self.gstack.pop()
+                )
                 self.info.canvas.clip_box = cb
         elif op == "setgray":
             g = self.pop_num()
@@ -587,7 +614,7 @@ class PSInterp:
             else:
                 src = st.pop() if st else None
                 mat = st.pop() if st else None
-                bps, = self.pop_nums(1)
+                (bps,) = self.pop_nums(1)
                 w, h = self.pop_nums(2)
                 self.do_image(w, h, bps, mat, src, 1)
         elif op == "colorimage":
@@ -596,7 +623,7 @@ class PSInterp:
             nsrc = ncomp if multi is True else 1
             srcs = [st.pop() if st else None for _ in range(nsrc)]
             mat = st.pop() if st else None
-            bps, = self.pop_nums(1)
+            (bps,) = self.pop_nums(1)
             w, h = self.pop_nums(2)
             self.do_image(w, h, bps, mat, srcs[-1], ncomp)
         elif op == "imagemask":
@@ -608,7 +635,11 @@ class PSInterp:
                         st.pop()
         elif op == "setcolorspace":
             cs = st.pop() if st else None
-            name = cs[1] if isinstance(cs, tuple) else (cs[0][1] if isinstance(cs, list) and cs and isinstance(cs[0], tuple) else "")
+            name = (
+                cs[1]
+                if isinstance(cs, tuple)
+                else (cs[0][1] if isinstance(cs, list) and cs and isinstance(cs[0], tuple) else "")
+            )
             self.colour_space_ncomp = {"DeviceRGB": 3, "DeviceGray": 1, "DeviceCMYK": 4}.get(name, 3)
         elif op == "filter":
             name = st.pop() if st else None
@@ -715,7 +746,9 @@ class PSInterp:
         elif op in ("clip", "eoclip"):
             pts = [p for sub in self.all_subpaths() for p in sub]
             if len(pts) >= 2:
-                self.info.canvas.intersect_clip([min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)])
+                self.info.canvas.intersect_clip(
+                    [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+                )
         elif op in ("true", "false"):
             if op == "true":
                 st.append(True)
@@ -882,7 +915,9 @@ class PDFDoc:
             if sm and isinstance(val, dict):
                 s = p + sm.end()
                 length = val.get("Length")
-                if isinstance(length, float) and data[s + int(length) : s + int(length) + 20].lstrip().startswith(b"endstream"):
+                if isinstance(length, float) and data[s + int(length) : s + int(length) + 20].lstrip().startswith(
+                    b"endstream"
+                ):
                     raw = data[s : s + int(length)]
                 else:
                     e = data.find(b"endstream", s)
@@ -925,7 +960,10 @@ class PDFDoc:
                 except zlib.error:
                     return b""
             elif name in ("ASCIIHexDecode", "AHx"):
-                raw = bytes.fromhex(re.sub(rb"[^0-9A-Fa-f]", b"", raw.split(b">")[0]).decode() + ("0" if len(re.sub(rb"[^0-9A-Fa-f]", b"", raw.split(b">")[0])) % 2 else ""))
+                raw = bytes.fromhex(
+                    re.sub(rb"[^0-9A-Fa-f]", b"", raw.split(b">")[0]).decode()
+                    + ("0" if len(re.sub(rb"[^0-9A-Fa-f]", b"", raw.split(b">")[0])) % 2 else "")
+                )
             elif name in ("ASCII85Decode", "A85"):
                 raw = _a85(raw.split(b"~>")[0])
             elif name in ("LZWDecode", "LZW"):
@@ -1161,7 +1199,15 @@ class PDFContent:
                 x, y, w, h = nums[-4:]
                 if sub:
                     path.append(sub)
-                path.append([apply(ctm, x, y), apply(ctm, x + w, y), apply(ctm, x + w, y + h), apply(ctm, x, y + h), apply(ctm, x, y)])
+                path.append(
+                    [
+                        apply(ctm, x, y),
+                        apply(ctm, x + w, y),
+                        apply(ctm, x + w, y + h),
+                        apply(ctm, x, y + h),
+                        apply(ctm, x, y),
+                    ]
+                )
                 sub = []
             elif op in ("W", "W*"):
                 pending_clip = True
@@ -1171,7 +1217,14 @@ class PDFContent:
                 if pending_clip:
                     pts = [p for sp in path for p in sp]
                     if len(pts) >= 2:
-                        self.canvas.intersect_clip([min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)])
+                        self.canvas.intersect_clip(
+                            [
+                                min(p[0] for p in pts),
+                                min(p[1] for p in pts),
+                                max(p[0] for p in pts),
+                                max(p[1] for p in pts),
+                            ]
+                        )
                     pending_clip = False
                 if op != "n":
                     filled = op not in ("S", "s")
@@ -1294,7 +1347,14 @@ class PDFContent:
                     elif sub_t == ("name", "Form") and isinstance(ref, PDFRef) and depth < 8:
                         mtx = doc.get(xo.get("Matrix")) or list(IDENTITY)
                         body = doc.decode(ref.num) or b""
-                        self.run(body, xo.get("Resources") or resources, mat_mul([float(v) for v in mtx], ctm), depth + 1, fill=fill, stroke=stroke)
+                        self.run(
+                            body,
+                            xo.get("Resources") or resources,
+                            mat_mul([float(v) for v in mtx], ctm),
+                            depth + 1,
+                            fill=fill,
+                            stroke=stroke,
+                        )
             ops = []
         del cur
 
@@ -1412,7 +1472,10 @@ def parse_pdf(path):
 
 # ================================================================ SVG
 
-_TAG_RE = re.compile(r"<!--(.*?)-->|<!\[CDATA\[(.*?)\]\]>|<([/!?]?)([A-Za-z_][\w:.-]*)((?:\"[^\"]*\"|'[^']*'|[^>\"'])*?)(/?)>|([^<]+)", re.S)
+_TAG_RE = re.compile(
+    r"<!--(.*?)-->|<!\[CDATA\[(.*?)\]\]>|<([/!?]?)([A-Za-z_][\w:.-]*)((?:\"[^\"]*\"|'[^']*'|[^>\"'])*?)(/?)>|([^<]+)",
+    re.S,
+)
 _ATTR_RE = re.compile(r"([A-Za-z_][\w:.-]*)\s*=\s*(\"[^\"]*\"|'[^']*')")
 _ENT = {"&lt;": "<", "&gt;": ">", "&amp;": "&", "&quot;": '"', "&apos;": "'", "&nbsp;": " "}
 
@@ -1446,10 +1509,22 @@ def xml_events(text):
 
 
 _NAMED = {
-    "black": (0, 0, 0), "white": (1, 1, 1), "red": (1, 0, 0), "green": (0, 0.5, 0), "blue": (0, 0, 1),
-    "gray": (0.5, 0.5, 0.5), "grey": (0.5, 0.5, 0.5), "orange": (1, 0.647, 0), "yellow": (1, 1, 0),
-    "purple": (0.5, 0, 0.5), "cyan": (0, 1, 1), "magenta": (1, 0, 1), "navy": (0, 0, 0.5),
-    "teal": (0, 0.5, 0.5), "maroon": (0.5, 0, 0), "olive": (0.5, 0.5, 0),
+    "black": (0, 0, 0),
+    "white": (1, 1, 1),
+    "red": (1, 0, 0),
+    "green": (0, 0.5, 0),
+    "blue": (0, 0, 1),
+    "gray": (0.5, 0.5, 0.5),
+    "grey": (0.5, 0.5, 0.5),
+    "orange": (1, 0.647, 0),
+    "yellow": (1, 1, 0),
+    "purple": (0.5, 0, 0.5),
+    "cyan": (0, 1, 1),
+    "magenta": (1, 0, 1),
+    "navy": (0, 0, 0.5),
+    "teal": (0, 0.5, 0.5),
+    "maroon": (0.5, 0, 0),
+    "olive": (0.5, 0.5, 0),
 }
 
 
@@ -1676,8 +1751,15 @@ def parse_svg_text(info, text):
         cpm = re.search(r"url\(#([^)]+)\)", cp_attr)
         if cpm and cpm.group(1) in clip_boxes:
             cb = clip_boxes[cpm.group(1)]
-            pts = [apply(ctm, cb[0], cb[1]), apply(ctm, cb[2], cb[1]), apply(ctm, cb[2], cb[3]), apply(ctm, cb[0], cb[3])]
-            info.canvas.intersect_clip([min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)])
+            pts = [
+                apply(ctm, cb[0], cb[1]),
+                apply(ctm, cb[2], cb[1]),
+                apply(ctm, cb[2], cb[3]),
+                apply(ctm, cb[0], cb[3]),
+            ]
+            info.canvas.intersect_clip(
+                [min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)]
+            )
         if local == "date":
             in_date = kind == "start"
         canvas = info.canvas
@@ -1691,7 +1773,12 @@ def parse_svg_text(info, text):
                 def_t = svg_transform(attrs.get("transform"))
                 pts = [apply(def_t, *p) for sp in svg_path_points(attrs.get("d")) for p in sp]
                 if pts:
-                    bb = (min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts))
+                    bb = (
+                        min(p[0] for p in pts),
+                        min(p[1] for p in pts),
+                        max(p[0] for p in pts),
+                        max(p[1] for p in pts),
+                    )
                     df = svg_colour(st["fill"]) if "fill" in st else None
                     ds = svg_colour(st["stroke"]) if "stroke" in st else None
                     defs_bbox[attrs["id"]] = (bb, df, ds)
@@ -1700,14 +1787,35 @@ def parse_svg_text(info, text):
             w, h = _svg_len(attrs.get("width")) or 0.0, _svg_len(attrs.get("height")) or 0.0
             if cur_clip_id and w > 0 and h > 0:
                 clip_boxes[cur_clip_id] = (x, y, x + w, y + h)
-            subs = [[apply(ctm, x, y), apply(ctm, x + w, y), apply(ctm, x + w, y + h), apply(ctm, x, y + h), apply(ctm, x, y)]]
+            subs = [
+                [
+                    apply(ctm, x, y),
+                    apply(ctm, x + w, y),
+                    apply(ctm, x + w, y + h),
+                    apply(ctm, x, y + h),
+                    apply(ctm, x, y),
+                ]
+            ]
         elif local in ("circle", "ellipse"):
             cx, cy = float(attrs.get("cx", 0) or 0), float(attrs.get("cy", 0) or 0)
             rx = float(attrs.get("r", attrs.get("rx", 0)) or 0)
             ry = float(attrs.get("r", attrs.get("ry", 0)) or 0)
-            subs = [[apply(ctm, cx + rx, cy), apply(ctm, cx, cy + ry), apply(ctm, cx - rx, cy), apply(ctm, cx, cy - ry), apply(ctm, cx + rx, cy)]]
+            subs = [
+                [
+                    apply(ctm, cx + rx, cy),
+                    apply(ctm, cx, cy + ry),
+                    apply(ctm, cx - rx, cy),
+                    apply(ctm, cx, cy - ry),
+                    apply(ctm, cx + rx, cy),
+                ]
+            ]
         elif local == "line":
-            subs = [[apply(ctm, float(attrs.get("x1", 0)), float(attrs.get("y1", 0))), apply(ctm, float(attrs.get("x2", 0)), float(attrs.get("y2", 0)))]]
+            subs = [
+                [
+                    apply(ctm, float(attrs.get("x1", 0)), float(attrs.get("y1", 0))),
+                    apply(ctm, float(attrs.get("x2", 0)), float(attrs.get("y2", 0))),
+                ]
+            ]
             paint_fill = False
         elif local in ("polyline", "polygon"):
             v = [float(x) for x in _NUMS_RE.findall(attrs.get("points", ""))]
@@ -1730,7 +1838,13 @@ def parse_svg_text(info, text):
                 ups = us != "none" and us is not None and not is_white(us)
                 if upf or ups:
                     canvas.colour(uf if upf else us)
-                    for px, py in ((bb[0], bb[1]), (bb[2], bb[1]), (bb[0], bb[3]), (bb[2], bb[3]), ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2)):
+                    for px, py in (
+                        (bb[0], bb[1]),
+                        (bb[2], bb[1]),
+                        (bb[0], bb[3]),
+                        (bb[2], bb[3]),
+                        ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2),
+                    ):
                         canvas.point(*apply(m, px, py))
                     canvas.marks += 1
                     info.glyphs += 1

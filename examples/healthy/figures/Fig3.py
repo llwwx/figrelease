@@ -1,5 +1,7 @@
 """Fig3: scene panel. Run: python Fig3.py"""
+
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np

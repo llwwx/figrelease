@@ -21,7 +21,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/llwwx"
+Homepage = "https://github.com/llwwx/figrelease"
 
 [project.optional-dependencies]
 dev = ["pytest", "hypothesis", "ruff", "numpy", "matplotlib", "Pillow"]

@@ -1,23 +1,35 @@
 <div align="center">
 
-# `figrelease`
+<img src="assets/banner.zh-CN.svg" width="960" alt="figrelease · 按排版后的印刷宽度审核每份图件。">
 
-**论文投稿前自动发现跨格式旧图、有效 DPI 不足及可编辑源文件缺失。**
+**投稿前找出过期的导出文件、失真的 DPI 标记和遗漏的 LaTeX 图件。**
 
-[![CI](https://github.com/llwwx/figrelease/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/llwwx/figrelease/actions/workflows/ci.yml)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-36507a.svg)](pyproject.toml)
-[![Zero Dependencies](https://img.shields.io/badge/dependencies-0%20runtime-2a8c82.svg)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-6b7385.svg)](LICENSE)
+<img src="assets/badges.zh-CN.svg" height="22" alt="figrelease 1.0.0 · Python · 标准库 · Ruff">
 
-[English](README.md) · **简体中文** · [纯前端浏览器演示 (`space/`)](space/index.html)
+[English](README.md) · **简体中文** · [CI](https://github.com/llwwx/figrelease/actions/workflows/ci.yml) · [许可](LICENSE)
 
-[快速上手](#快速上手) · [核心机制](#核心架构m1m3) · [基准测试](#960-组基准测试与消融实验) · [离线网页端](#纯前端离线演示space)
-
-<img src="docs/figures/dashboard_broken.svg" alt="figrelease 对 examples/broken 生成的 SVG 验收看板" width="840"/>
+[为什么需要 figrelease？](#为什么需要-figrelease) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
 
 </div>
 
+## 为什么需要 figrelease？
+
+
+在论文修回与终稿（camera-ready）提交阶段，图表包经常出现 LaTeX 编译和常规 DPI 检查脚本都发现不了的隐蔽故障：
+
+- **跨格式版本漂移**：修改了 `Fig1.py` 或 `Fig4.drawio` 后只重新导出了 PNG，漏掉了 EPS/PDF，导致手稿 PDF 与期刊排版包暗中提交了**两个不同版本的图**。
+- **虚假 DPI 文件头**：PNG `pHYs` 或 TIFF 标签写着 `800 dpi`，但实际像素只有 `900 px`，放进 `7.16 in` 的 `\textwidth` 跨栏图后，真实印刷分辨率仅有 **`125.7 dpi`**。
+- **伪矢量包装**：把低清位图套壳塞进 `.eps` 或 `.pdf`，单靠扩展名检查完全漏网。
+- **文件系统 `mtime` 不可靠**：`git checkout`、解压压缩包、Overleaf 同步或 `optipng` 压缩都会改写 `mtime`，纯 `mtime` 策略在基准测试中会导致 **50% 干净图表包误报**，且在检出后失效。
+- **手稿闭环与命名失配**：`\includegraphics` 缺图、强行指定非等比 `width=`+`height=` 拉伸变形、缺少可编辑源文件、编号冲突（`Fig5.png` 与 `fig_05.png`）、孤儿图与含空格文件名。
+
+`figrelease` 仅使用 **Python 标准库**（无需 Pillow、Ghostscript、Poppler 或 NumPy），一站式审计整个图表目录与 `.tex` 手稿。
+
 ---
+
+<p align="center">
+  <img src="assets/concept.zh-CN.svg" width="960" alt="同样的排版宽度，揭示低分辨率导出">
+</p>
 
 ## 快速上手
 
@@ -70,19 +82,46 @@ figrelease inspect examples/broken/figures/Fig4.drawio
 
 ---
 
-## 为什么需要 `figrelease`？
+<p align="center">
+  <img src="assets/demo.zh-CN.svg" width="960" alt="examples/broken · manuscript.tex">
+</p>
 
-在论文修回与终稿（camera-ready）提交阶段，图表包经常出现 LaTeX 编译和常规 DPI 检查脚本都发现不了的隐蔽故障：
+图中命令在 `examples/broken/` 下运行。其他问题见[完整审计图](docs/figures/dashboard_broken.svg)。
 
-- **跨格式版本漂移**：修改了 `Fig1.py` 或 `Fig4.drawio` 后只重新导出了 PNG，漏掉了 EPS/PDF，导致手稿 PDF 与期刊排版包暗中提交了**两个不同版本的图**。
-- **虚假 DPI 文件头**：PNG `pHYs` 或 TIFF 标签写着 `800 dpi`，但实际像素只有 `900 px`，放进 `7.16 in` 的 `\textwidth` 跨栏图后，真实印刷分辨率仅有 **`125.7 dpi`**。
-- **伪矢量包装**：把低清位图套壳塞进 `.eps` 或 `.pdf`，单靠扩展名检查完全漏网。
-- **文件系统 `mtime` 不可靠**：`git checkout`、解压压缩包、Overleaf 同步或 `optipng` 压缩都会改写 `mtime`，纯 `mtime` 策略在基准测试中会导致 **50% 干净图表包误报**，且在检出后失效。
-- **手稿闭环与命名失配**：`\includegraphics` 缺图、强行指定非等比 `width=`+`height=` 拉伸变形、缺少可编辑源文件、编号冲突（`Fig5.png` 与 `fig_05.png`）、孤儿图与含空格文件名。
+## 解读结果
 
-`figrelease` 仅使用 **Python 标准库**（无需 Pillow、Ghostscript、Poppler 或 NumPy），一站式审计整个图表目录与 `.tex` 手稿。
+用导出像素数除以手稿指定的印刷宽度。只修改 DPI 标签不会改变这个值。请按需要的尺寸重新导出，再次审计。
 
----
+```python
+from figrelease.audit import audit
+
+report = audit(["examples/broken/figures"], tex="examples/broken/manuscript.tex")
+bad = [f for f in report["findings"] if f["code"] == "low-dpi"]
+fig2 = next(f for f in bad if f["unit"] == "fig2")
+assert fig2["data"]["eff"] == 125.7
+```
+
+安装后可将这条命令加入 CI，检查示例是否通过。
+
+```bash
+figrelease audit examples/healthy/figures --tex examples/healthy/manuscript.tex --strict
+```
+
+## 输入、输出与退出码
+
+| 项目 | 约束 |
+| --- | --- |
+| `audit PATH...` | 文件或目录，可用 `--tex` 指定手稿。 |
+| `--width` / `--kind` | 宽度须为正的物理长度。图件类别可写成 `fig2=line`、`fig2=mixed` 或 `fig2=photo`。 |
+| `--svg` / `--manifest` | 审计图与清单使用两个不同的输出路径，并避开输入文件。 |
+
+`0` 通过 · `1` 有失败项，或在严格模式下出现警告 · `2` 参数或文件错误。
+
+`fig2` 问题记录的部分 `data` 字段
+
+```json
+{"eff":125.7,"threshold":600,"width_in":7.16}
+```
 
 ## 核心架构（M1–M3）
 
@@ -169,6 +208,21 @@ python scripts/make_figures.py
 - **版本漂移误报：**结合看板与人工视觉复核。基准测试是受控缺陷注入数据集，不代表对任意图表的保证。
 
 提交问题时请给出最小图件样例、实际结果和预期结果。开发时保持[冻结参考版](benchmarks/reference/figrelease_ref/)与[工程约束](AGENTS.md)。
+
+## 发布前验证
+
+在独立环境中，从干净的仓库根目录运行。完整平台组合见 [CI 配置](.github/workflows/ci.yml)。
+
+浏览器逻辑一致性测试还需要 Node.js。
+
+```bash
+python -m pip install ".[dev]" build "ruff==0.17.8"
+ruff check .
+ruff format --check .
+python -m pytest -v
+python -m build
+python tools/check_release.py dist
+```
 
 ## 开源协议
 
