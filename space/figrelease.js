@@ -1213,6 +1213,28 @@ export async function auditFiles(fileList, opts = {}) {
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+export function checklist(report) {
+  const literal = (value) => {
+    const text = value.replace(/[\r\n]+/g, " ");
+    const size = (text.match(/`+/g) || []).reduce((n, s) => Math.max(n, s.length), 0);
+    const fence = "`".repeat(size + 1);
+    return fence + " " + text + " " + fence;
+  };
+  const groups = { Blocking: [], Advisory: [] };
+  for (const item of report.findings) {
+    const section = item.level === "FAIL" || report.strict ? "Blocking" : "Advisory";
+    const files = item.files.map(literal).join(", ");
+    const label = literal(item.unit === "-" ? "bundle" : item.unit);
+    const line = `- [ ] **${item.level}** ${label} · ${literal(item.code)} · ${literal(item.message)}`;
+    groups[section].push(files ? line + " — " + files : line);
+  }
+  const lines = ["# Figure review", "", "Result · " + (report.summary.pass ? "PASS" : "FAIL")];
+  for (const [title, rows] of Object.entries(groups)) {
+    lines.push("", `## ${title} (${rows.length})`, "", ...(rows.length ? rows : ["None."]));
+  }
+  return lines.join("\n") + "\n";
+}
+
 export function dashboardSvg(report) {
   const { INK, MUTED, RULE, PANEL, PASS, WARN, FAIL, SLOT, FONT } = TOKENS;
   const units = report.units;

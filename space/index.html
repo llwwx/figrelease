@@ -40,6 +40,7 @@
         </select>
       </label>
       <label><input id="strict" type="checkbox" /> Strict (WARN fails)</label>
+      <button id="btnChecklist" type="button">Download checklist</button>
       <button id="btnJson" type="button">Download JSON</button>
       <button id="btnSvg" type="button">Download SVG</button>
     </div>
@@ -71,18 +72,28 @@
 
     <footer>
       Visual tokens shared with Python CLI (<code>figrelease audit --svg</code>) and <code>docs/style.md</code>.
-      For full 48×48 dual-layer layout &amp; embedded-image RGB drift auditing, run <code>pip install figrelease &amp;&amp; figrelease audit figures/ --tex manuscript.tex</code>.
+      For full 48×48 dual-layer layout &amp; embedded-image RGB drift auditing, run <code>python -m pip install . &amp;&amp; figrelease audit figures/ --tex manuscript.tex</code>.
     </footer>
   </div>
 
   <script type="module">
-    import { auditFiles, dashboardSvg } from "./figrelease.js";
+    import { auditFiles, checklist, dashboardSvg } from "./figrelease.js";
     import { BROKEN_BUNDLE, HEALTHY_REPORT } from "./demo_data.js";
 
     const $ = (id) => document.getElementById(id);
     let currentFiles = null;
     let currentTex = null;
     let lastReport = null;
+    let revision = 0;
+    function reset(message) {
+      lastReport = null;
+      $("status").textContent = message;
+      $("svgHost").replaceChildren();
+      $("findingsBody").replaceChildren();
+      $("findingCount").textContent = "—";
+      for (const id of ["btnChecklist", "btnJson", "btnSvg"]) $(id).disabled = true;
+      return ++revision;
+    }
 
     function b64ToBytes(b64) {
       const bin = atob(b64);
@@ -93,6 +104,8 @@
 
     function renderReport(rep, note = "") {
       lastReport = rep;
+      for (const id of ["btnChecklist", "btnJson", "btnSvg"]) $(id).disabled = false;
+      for (const id of ["preset", "column", "strict"]) $(id).disabled = !currentFiles;
       $("svgHost").innerHTML = dashboardSvg(rep);
       const body = $("findingsBody");
       body.innerHTML = "";
@@ -102,11 +115,14 @@
       } else {
         for (const f of rep.findings) {
           const tr = document.createElement("tr");
-          tr.innerHTML = `<td><span class="lvl lvl-${f.level}">${f.level}</span></td>`
-            + `<td><strong>${f.unit}</strong></td>`
-            + `<td><code>${f.code}</code></td>`
-            + `<td>${f.files.map((x) => `<code>${x}</code>`).join(" ")}</td>`
-            + `<td>${f.message}</td>`;
+          const badge = document.createElement("span");
+          badge.className = "lvl lvl-" + f.level;
+          badge.textContent = f.level;
+          tr.insertCell().appendChild(badge);
+          tr.insertCell().textContent = f.unit;
+          tr.insertCell().textContent = f.code;
+          tr.insertCell().textContent = f.files.join(", ");
+          tr.insertCell().textContent = f.message;
           body.appendChild(tr);
         }
       }
@@ -116,15 +132,19 @@
     async function runCurrent(note = "Live JS audit") {
       if (!currentFiles) return;
       const t0 = performance.now();
-      $("status").textContent = "Auditing in browser...";
-      const rep = await auditFiles(currentFiles, {
-        texRel: currentTex?.rel ?? null,
-        texText: currentTex?.text ?? null,
-        preset: $("preset").value || null,
-        column: $("column").value,
-        strict: $("strict").checked,
-      });
-      renderReport(rep, `${note} (${(performance.now() - t0).toFixed(0)} ms)`);
+      const id = reset("Auditing in browser...");
+      try {
+        const rep = await auditFiles(currentFiles, {
+          texRel: currentTex?.rel ?? null,
+          texText: currentTex?.text ?? null,
+          preset: $("preset").value || null,
+          column: $("column").value,
+          strict: $("strict").checked,
+        });
+        if (id === revision) renderReport(rep, `${note} (${(performance.now() - t0).toFixed(0)} ms)`);
+      } catch (error) {
+        if (id === revision) reset("Audit failed: " + error.message);
+      }
     }
 
     async function loadBrokenLive() {
@@ -134,16 +154,25 @@
     }
 
     function loadHealthySnapshot() {
+      reset("Loading verified snapshot…");
       currentFiles = null;
       currentTex = null;
       renderReport(HEALTHY_REPORT, "examples/healthy (--strict verified)");
     }
 
     async function handleFileList(list) {
+      const id = reset("Reading files…");
+      currentFiles = null;
       const files = [];
-      for (const f of list) {
-        const rel = f.webkitRelativePath || f.name;
-        files.push({ rel, bytes: new Uint8Array(await f.arrayBuffer()), mtime: f.lastModified / 1000 });
+      try {
+        for (const f of Array.from(list)) {
+          const rel = f.webkitRelativePath || f.name;
+          files.push({ rel, bytes: new Uint8Array(await f.arrayBuffer()), mtime: f.lastModified / 1000 });
+          if (id !== revision) return;
+        }
+      } catch (error) {
+        if (id === revision) reset("Read failed: " + error.message);
+        return;
       }
       currentFiles = files;
       currentTex = null;
@@ -170,7 +199,9 @@
       a.href = URL.createObjectURL(new Blob([text], { type: mime }));
       a.download = name;
       a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
+    $("btnChecklist").onclick = () => lastReport && download("figure-review.md", checklist(lastReport), "text/markdown");
     $("btnJson").onclick = () => lastReport && download("figrelease-report.json", JSON.stringify(lastReport, null, 2), "application/json");
     $("btnSvg").onclick = () => lastReport && download("figrelease-dashboard.svg", dashboardSvg(lastReport), "image/svg+xml");
 

@@ -12,6 +12,19 @@
 
 </div>
 
+**One minute · Turn a submission audit into a review list.** From a checkout with Python 3.10+, check the bundled figures at their LaTeX print widths. The 900 px export of Fig2 claims 800 DPI. Across 7.16 inches it delivers only 125.7 DPI.
+
+```bash
+python -m pip install .
+figrelease audit examples/broken/figures --tex examples/broken/manuscript.tex --checklist review.md
+```
+
+```text
+6 figure(s), 17 file(s): 10 FAIL, 6 WARN -> FAIL
+```
+
+This example returns `1`. Open `review.md` for a checkbox per finding, including unnumbered files and missing TeX references. `--strict` moves warnings into the blocking group. The list reflects the audit, leaves your artwork untouched and cannot certify journal acceptance. In [the browser demo](space/index.html), choose **Download checklist** after a live audit.
+
 ## Why figrelease?
 
 
@@ -123,7 +136,7 @@ figrelease audit examples/healthy/figures --tex examples/healthy/manuscript.tex 
 | --- | --- |
 | `audit PATH...` | Files or directories. Use `--tex` to specify the manuscript explicitly. |
 | `--width` / `--kind` | Positive physical length. Override a class with `fig2=line`, `mixed` or `photo`. |
-| `--svg` / `--manifest` | Write the dashboard and manifest to separate paths outside the audited source files. |
+| `--svg` / `--manifest` / `--checklist` | Pick separate paths for the dashboard, submission manifest and Markdown review list. Existing reports are replaced. Inputs are protected. |
 
 `0` accepted · `1` FAIL or WARN under `--strict` · `2` invalid request or file error.
 

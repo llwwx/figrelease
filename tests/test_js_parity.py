@@ -12,7 +12,7 @@ import pytest
 from figrelease.audit import audit
 from figrelease.bundle import figure_id, safe_name, unit_key
 from figrelease.geometry import text_tokens
-from figrelease.report import canonical_name
+from figrelease.report import canonical_name, checklist
 from figrelease.tex import parse_tex_text
 from figrelease.units import parse_length
 
@@ -148,3 +148,14 @@ console.log(JSON.stringify(report));
 """)
     assert js["summary"] == py["summary"]
     assert [f["code"] for f in js["findings"]] == [f["code"] for f in py["findings"]] == ["no-figures"]
+
+
+def test_checklist_is_identical_for_a_shared_report():
+    report = audit([str(ROOT / "examples/broken/figures")], tex=str(ROOT / "examples/broken/manuscript.tex"))
+    report["findings"][0]["files"] = ["space name.png", "line\nbreak " + chr(96) * 2 + "end"]
+    script = (
+        f"import {{checklist}} from {json.dumps(JS_MOD)};\n"
+        f"const report={json.dumps(report)};\n"
+        "console.log(JSON.stringify([false, true].map(strict => checklist({...report, strict}))));"
+    )
+    assert _node(script) == [checklist({**report, "strict": strict}) for strict in (False, True)]

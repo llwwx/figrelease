@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 
 from .bundle import ext_of, figure_id, scan
 
@@ -23,6 +24,28 @@ FONT = "Helvetica, Arial, sans-serif"
 
 def to_json(report):
     return json.dumps(report, indent=2, sort_keys=True, ensure_ascii=False)
+
+
+def _literal(value):
+    """Keep paths and diagnostics inside one Markdown code span, even with backticks."""
+    text = re.sub(r"[\r\n]+", " ", value)
+    fence = "`" * (1 + max(map(len, re.findall(r"`+", text)), default=0))
+    return f"{fence} {text} {fence}"
+
+
+def checklist(report):
+    """Include bundle-wide findings and missing TeX references without a matching unit."""
+    groups = {"Blocking": [], "Advisory": []}
+    for item in report["findings"]:
+        section = "Blocking" if item["level"] == "FAIL" or report["strict"] else "Advisory"
+        files = ", ".join(map(_literal, item["files"]))
+        label = _literal(item["unit"] if item["unit"] != "-" else "bundle")
+        line = f"- [ ] **{item['level']}** {label} · {_literal(item['code'])} · {_literal(item['message'])}"
+        groups[section].append(f"{line} — {files}" if files else line)
+    lines = ["# Figure review", "", "Result · " + ("PASS" if report["summary"]["pass"] else "FAIL")]
+    for title, rows in groups.items():
+        lines.extend(["", f"## {title} ({len(rows)})", "", *(rows or ["None."])])
+    return "\n".join(lines) + "\n"
 
 
 def table(report):

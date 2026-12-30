@@ -12,6 +12,19 @@
 
 </div>
 
+**1 分钟上手 · 把投稿前检查变成修订清单。** 在项目根目录用 Python 3.10+ 按 LaTeX 实际排版宽度检查内置图件。Fig2 宽 900 像素，文件头标称 800 DPI，但排成 7.16 英寸时实际只有 125.7 DPI。
+
+```bash
+python -m pip install .
+figrelease audit examples/broken/figures --tex examples/broken/manuscript.tex --checklist review.md
+```
+
+```text
+6 figure(s), 17 file(s): 10 FAIL, 6 WARN -> FAIL
+```
+
+该示例返回 `1`。打开 `review.md`，可逐项勾选问题，包括未编号文件和 LaTeX 引用缺失。启用 `--strict` 后，警告也进入阻塞组。清单仅汇总审计结果，不改动图件，也不保证满足期刊的全部要求。[浏览器演示](space/index.html)完成实时检查后可选 **Download checklist**。
+
 ## 为什么需要 figrelease？
 
 
@@ -113,7 +126,7 @@ figrelease audit examples/healthy/figures --tex examples/healthy/manuscript.tex 
 | --- | --- |
 | `audit PATH...` | 文件或目录，可用 `--tex` 指定手稿。 |
 | `--width` / `--kind` | 宽度须为正的物理长度。图件类别可写成 `fig2=line`、`fig2=mixed` 或 `fig2=photo`。 |
-| `--svg` / `--manifest` | 审计图与清单使用两个不同的输出路径，并避开输入文件。 |
+| `--svg` / `--manifest` / `--checklist` | 审计图、提交清单和 Markdown 修订清单各用不同的输出路径。会覆盖已有报告，保护输入文件。 |
 
 `0` 通过 · `1` 有失败项，或在严格模式下出现警告 · `2` 参数或文件错误。
 

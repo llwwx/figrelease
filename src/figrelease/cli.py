@@ -15,7 +15,7 @@ from pathlib import Path
 from . import __version__
 from .audit import audit
 from .bundle import RASTER_EXT, SOURCE_EXT, VECTOR_EXT, ext_of, scan
-from .report import dashboard_svg, manifest, table, to_json
+from .report import checklist, dashboard_svg, manifest, table, to_json
 from .units import load_presets, parse_length
 
 
@@ -53,6 +53,7 @@ def build_parser():
     a.add_argument("--json", action="store_true", help="print the machine-readable report")
     a.add_argument("--svg", metavar="FILE", help="write the SVG acceptance dashboard")
     a.add_argument("--manifest", metavar="FILE", help="write the submission manifest (Markdown)")
+    a.add_argument("--checklist", metavar="FILE", help="write a Markdown checklist grouped by release impact")
     sub.add_parser("presets", help="list journal column presets")
     i = sub.add_parser("inspect", help="dump what figrelease parses from one file")
     i.add_argument("file")
@@ -60,7 +61,7 @@ def build_parser():
 
 
 def _check_outputs(args):
-    outputs = [Path(p) for p in (args.svg, args.manifest) if p]
+    outputs = [Path(p) for p in (args.svg, args.manifest, args.checklist) if p]
     if not outputs:
         return
     originals = [Path(path) for _, path in scan(args.paths)]
@@ -134,6 +135,8 @@ def main(argv=None):
         if args.manifest:
             with open(args.manifest, "w", encoding="utf-8") as fh:
                 fh.write(manifest(report, args.paths))
+        if args.checklist:
+            Path(args.checklist).write_text(checklist(report), encoding="utf-8")
     except (OSError, ValueError) as exc:
         print("figrelease: %s" % exc, file=sys.stderr)
         return 2

@@ -12,7 +12,7 @@ import pytest
 
 from figrelease.audit import audit
 from figrelease.cli import main
-from figrelease.report import canonical_name, dashboard_svg, manifest
+from figrelease.report import canonical_name, checklist, dashboard_svg, manifest
 from figrelease.sources import parse_source
 from figrelease.vector import parse_vector
 
@@ -179,3 +179,45 @@ def test_invalid_print_width_is_usage_error(tmp_path, capsys, width):
         audit([str(tmp_path)], width=width)
     assert main(["audit", str(tmp_path), "--width=" + width]) == 2
     assert "finite positive" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("strict", [False, True])
+def test_checklist_covers_every_finding_and_preserves_json(tmp_path, capsys, strict):
+    base = ROOT / "examples/broken"
+    args = ["audit", str(base / "figures"), "--tex", str(base / "manuscript.tex"), "--json"]
+    if strict:
+        args.append("--strict")
+    assert main(args) == 1
+    report = json.loads(capsys.readouterr().out)
+    path = tmp_path / "review.md"
+    assert main([*args, "--checklist", str(path)]) == 1
+    assert json.loads(capsys.readouterr().out) == report
+    text = path.read_text(encoding="utf-8")
+    assert text == checklist(report)
+    assert text.count("- [ ]") == len(report["findings"])
+    assert "tex-missing-file" in text and "unmapped-file" in text and "125.7 dpi" in text
+    blocking, advisory = text.split("## Advisory")
+    assert ("**WARN**" in blocking) == strict
+    assert ("**WARN**" in advisory) != strict
+    assert "**FAIL**" not in advisory
+
+
+def test_checklist_protects_sources_and_other_reports(tmp_path, capsys):
+    source = tmp_path / "Fig1.svg"
+    source.write_text("<svg/>", encoding="utf-8")
+    args = ["audit", str(source), "--checklist"]
+    assert main([*args, str(source)]) == 2
+    assert source.read_text(encoding="utf-8") == "<svg/>"
+    report = tmp_path / "report.md"
+    assert main([*args, str(report), "--manifest", str(report)]) == 2
+    assert not report.exists()
+
+
+def test_checklist_handles_empty_and_untrusted_paths():
+    report = {"strict": False, "summary": {"pass": True}, "findings": []}
+    assert "Result · PASS" in checklist(report) and "- [ ]" not in checklist(report)
+    odd = "a\n- [ ] injected <img> " + chr(96) * 2
+    report["findings"].append({"unit": "-", "level": "WARN", "files": [odd], "code": "unsafe", "message": odd})
+    lines = checklist(report).splitlines()
+    assert sum(line.startswith("- [ ]") for line in lines) == 1
+    assert chr(96) * 3 in lines[-1]
