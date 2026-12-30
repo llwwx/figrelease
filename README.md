@@ -23,7 +23,15 @@ figrelease audit examples/broken/figures --tex examples/broken/manuscript.tex --
 6 figure(s), 17 file(s): 10 FAIL, 6 WARN -> FAIL
 ```
 
-This example returns `1`. Open `review.md` for a checkbox per finding, including unnumbered files and missing TeX references. `--strict` moves warnings into the blocking group. The list reflects the audit, leaves your artwork untouched and cannot certify journal acceptance. In [the browser demo](space/index.html), choose **Download checklist** after a live audit.
+This example returns `1`. Open `review.md` for a checkbox per finding, including unnumbered files and missing TeX references. `--strict` moves warnings into the blocking group. The list reflects the audit, leaves your artwork untouched and cannot certify journal acceptance.
+
+For the [browser demo](space/index.html), run `python -m http.server 8000 --bind 127.0.0.1 --directory space` and open `http://127.0.0.1:8000/`. The live example reports **10 FAIL, 5 WARN**. Python also checks full-canvas layout drift for Fig1. Select **Download checklist** to save the 15 browser findings.
+
+[Download demo · 34.2 s · 1080p · 4.3 MB](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.mp4) · [Bilingual captions](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.vtt) · [Actual export `figure-review.md`](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figure-review.md) · [Release](https://github.com/llwwx/figrelease/releases/tag/demo-20261230)
+
+<a href="https://github.com/llwwx/figrelease/releases/tag/demo-20261230"><img src="assets/preview.webp" alt="Does the figure deliver 800 DPI in print?" width="880"></a>
+
+Open [assets/watch.html](assets/watch.html) in your local copy to play by chapter or watch a downloaded MP4 offline.
 
 ## Why figrelease?
 
@@ -83,7 +91,7 @@ figrelease inspect examples/broken/figures/Fig4.drawio
 
 Exit codes: `0` = PASS, `1` = FAIL (or WARN under `--strict`), `2` = CLI/input error. Empty or unmapped bundles fail explicitly; a nonexistent path is never a passing audit.
 
-### Example Output (`examples/broken`)
+### CLI output excerpt (`examples/broken`)
 
 ```text
 figrelease 1.0.0  preset=ieee  column=3.50in  text=7.16in  tex=manuscript.tex
@@ -160,7 +168,7 @@ Selected `data` fields from the `fig2` finding
 
 ## Benchmark & Ablation Study (960 Bundles, 3 Seeds)
 
-Evaluated on a 960-bundle defect-injection corpus spanning 4 authoring families (`mpl`, `drawio`, `ai`, `rs`), 18 mutation types (panel swaps, colormaps, box additions/moves, legend/spacing/font-size/crop/recolor/label edits), and 3 realistic export timelines (`session`, `git checkout`, and `touched` sync/optimizer). Thresholds were calibrated strictly on `seed0`; `seed1` and `seed2` are held out.
+The archived benchmark used a 960-bundle defect-injection corpus spanning 4 authoring families (`mpl`, `drawio`, `ai`, `rs`), 18 mutation types (panel swaps, colormaps, box additions/moves, legend/spacing/font-size/crop/recolor/label edits), and 3 realistic export timelines (`session`, `git checkout`, and `touched` sync/optimizer). Thresholds were calibrated strictly on `seed0`; `seed1` and `seed2` are held out.
 
 <img src="docs/figures/Fig1_ablation.png" alt="960-bundle ablation study and mutation-by-signal attribution heatmap" width="100%"/>
 
@@ -214,13 +222,13 @@ Serve the bundled static frontend locally (no uploads, no remote server or API):
 python -m http.server 8000 --bind 127.0.0.1 --directory space
 ```
 
-Open `http://127.0.0.1:8000` and drag in your figure folder and manuscript. No model/API keys are needed. The JS engine ([`space/figrelease.js`](space/figrelease.js)) shares presets, audit rules, and visual tokens with Python and is continuously verified against Python via Node 24 in [`tests/test_js_parity.py`](tests/test_js_parity.py).
+Open `http://127.0.0.1:8000` and drag in your figure folder and manuscript. No model/API keys are needed. [The JS engine](space/figrelease.js) and Python share audit rules and presets. [Node 24 tests](tests/test_js_parity.py) compare their common findings. The 48 × 48 full-canvas `drift-layout` check runs only in Python.
 
 ## Reproducing Benchmarks & Tests
 
 ```bash
-pip install -e ".[dev]"
-pytest                                                        # unit, Hypothesis, v1<->v2 parity, zero-dep AST, Node JS parity
+python -m pip install -e ".[dev]"
+python -m pytest                                                        # unit, Hypothesis, v1<->v2 parity, zero-dep AST, Node JS parity
 ruff check src tests benchmarks scripts                       # lint check
 python scripts/make_examples.py                               # regenerate examples/healthy & examples/broken
 python benchmarks/generate.py --seeds 0 1 2 --bases 8         # regenerate 960-bundle corpus

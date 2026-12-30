@@ -23,7 +23,15 @@ figrelease audit examples/broken/figures --tex examples/broken/manuscript.tex --
 6 figure(s), 17 file(s): 10 FAIL, 6 WARN -> FAIL
 ```
 
-该示例返回 `1`。打开 `review.md`，可逐项勾选问题，包括未编号文件和 LaTeX 引用缺失。启用 `--strict` 后，警告也进入阻塞组。清单仅汇总审计结果，不改动图件，也不保证满足期刊的全部要求。[浏览器演示](space/index.html)完成实时检查后可选 **Download checklist**。
+该示例返回 `1`。打开 `review.md`，可逐项勾选问题，包括未编号文件和 LaTeX 引用缺失。启用 `--strict` 后，警告也进入阻塞组。清单仅汇总审计结果，不改动图件，也不保证满足期刊的全部要求。
+
+在项目根目录运行 `python -m http.server 8000 --bind 127.0.0.1 --directory space`，访问 `http://127.0.0.1:8000/` 打开[浏览器演示](space/index.html)。实时检查给出 **10 FAIL, 5 WARN**。Python 另检出 Fig1 的整幅画布布局漂移。点击 **Download checklist** 可以保存浏览器检出的 15 项问题。
+
+[下载演示视频 · 34.2 秒 · 1080p · 4.3 MB](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.mp4) · [双语字幕](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.vtt) · [实测导出 `figure-review.md`](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figure-review.md) · [发布页](https://github.com/llwwx/figrelease/releases/tag/demo-20261230)
+
+<a href="https://github.com/llwwx/figrelease/releases/tag/demo-20261230"><img src="assets/preview.webp" alt="图件排版后的分辨率真有 800 DPI 吗？" width="880"></a>
+
+解压仓库后，双击 [assets/watch.html](assets/watch.html) 可按章节播放，也可选取已下载的 MP4 离线观看。
 
 ## 为什么需要 figrelease？
 
@@ -83,9 +91,19 @@ figrelease inspect examples/broken/figures/Fig4.drawio
 
 退出码约定：`0` = 通过，`1` = 存在 `FAIL`（或 `--strict` 下存在 `WARN`），`2` = 参数或输入路径错误。空目录与无法映射图号的图件包明确判定失败，不会出现空数据通过。
 
-缺陷示例的实际汇总：
+### CLI 输出节选（`examples/broken`）
 
 ```text
+figrelease 1.0.0  preset=ieee  column=3.50in  text=7.16in  tex=manuscript.tex
+Figure  Src  Vec  Ras  Width   Eff.DPI  Drift                 Status
+------  ---  ---  ---  ------  -------  --------------------  ------
+fig1    +    +    +    3.50in  788.6    aspect,colour,layout  FAIL
+fig2    +    +    +    7.16in  125.7    -                     FAIL
+fig3    +    +    +    3.50in  68.6     -                     FAIL
+fig4    +    +    +    3.50in  600.0    text,time             FAIL
+fig5    -    +    +    3.50in  600.0    -                     FAIL
+fig7    -    +    +    3.50in  600.0    -                     WARN
+
 6 figure(s), 17 file(s): 10 FAIL, 6 WARN -> FAIL
 ```
 
@@ -153,7 +171,7 @@ figrelease audit examples/healthy/figures --tex examples/healthy/manuscript.tex 
 
 ## 960 组基准测试与消融实验
 
-在覆盖 4 类制图生态（`mpl`、`drawio`、`ai`、`rs`）、18 种内容变异及 3 类导出时间线（同会话、`git checkout`、文件同步/压缩触碰）的 **960 个 bundle（3 组随机种子）** 上完成全量消融（阈值仅在 `seed0` 上标定，`seed1, seed2` 严格留出验证）：
+以下为归档基准的测量结果。在覆盖 4 类制图生态（`mpl`、`drawio`、`ai`、`rs`）、18 种内容变异及 3 类导出时间线（同会话、`git checkout`、文件同步/压缩触碰）的 **960 个 bundle（3 组随机种子）** 上完成全量消融（阈值仅在 `seed0` 上标定，`seed1, seed2` 严格留出验证）：
 
 <img src="docs/figures/Fig1_ablation.png" alt="960-bundle 消融结果与 18 类变异的五维信号归因热图" width="100%"/>
 
@@ -164,6 +182,7 @@ figrelease audit examples/healthy/figures --tex examples/healthy/manuscript.tex 
 | M1 → 精确文件名、无 TeX 宽度 | 0.849 ± 0.004 | 0.000 ± 0.000 | 0.918 ± 0.002 | 1.000 | 0.969 | 0.941 | 0.396 | 0.000 ± 0.000 |
 | M2 → 文件头 DPI、仅看后缀 | 0.898 ± 0.006 | 0.000 ± 0.000 | 0.946 ± 0.004 | 0.000 | 0.479 | 0.459 | 0.000 | 0.521 ± 0.039 |
 | M3 → 仅比对 `mtime` | 0.695 ± 0.028 | 0.167 ± 0.000 | 0.715 ± 0.018 | 1.000 | 1.000 | 0.000 | 0.000 | 0.500 ± 0.000 |
+| M3 → 仅看文件是否存在 | 0.000 ± 0.000 | 0.000 ± 0.000 | 0.000 ± 0.000 | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 ± 0.000 |
 | M3 布局 → 仅全墨网格 | 0.854 ± 0.004 | 0.000 ± 0.000 | 0.921 ± 0.002 | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 ± 0.000 |
 | M3 色彩 → 仅全局色相 | 0.836 ± 0.006 | 0.000 ± 0.000 | 0.911 ± 0.004 | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 ± 0.000 |
 | M3 去除布局信号 | 0.714 ± 0.021 | 0.000 ± 0.000 | 0.833 ± 0.014 | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 ± 0.000 |
@@ -171,7 +190,15 @@ figrelease audit examples/healthy/figures --tex examples/healthy/manuscript.tex 
 | M3 去除文本信号 | 0.839 ± 0.010 | 0.000 ± 0.000 | 0.912 ± 0.006 | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 ± 0.000 |
 | M3 去除时间信号 | 0.891 ± 0.006 | 0.000 ± 0.000 | 0.942 ± 0.004 | 1.000 | 1.000 | 0.000 | 0.000 | 1.000 ± 0.000 |
 
-完整 17 行消融表见 [`benchmarks/results/ablation.md`](benchmarks/results/ablation.md)。唯一未检出的边界情况集中在：仅位图过时且单个词被替换为等宽词（无 OCR 条件下的物理下界，30 例）以及 1 格膨胀容差内的轻微字号微调（8 例）。
+完整 17 行消融表见 [`benchmarks/results/ablation.md`](benchmarks/results/ablation.md)。
+
+### 检测边界
+
+960 组样本中有 384 组存在版本漂移，漏检 39 组。
+
+- 30 组只有位图过时，标签换成了等宽词，例如 `Urban` 换成 `Water`。源文件和矢量图已经一致。这类差异需要 OCR 或位图内嵌时间戳才能进一步辨认。
+- 8 组字号增大了 2 pt，差异落在单格膨胀的容差内。
+- 1 组改为相邻色相，变化仍在 ±30° 以内。
 
 ---
 
@@ -185,6 +212,7 @@ v2 核心采用 `zlib.decompressobj()` 逐行流式解压、稀疏零游程精�
 |---|---:|---:|---:|---|
 | `examples/broken`（6 图 17 文件） | 12.21 s | **1.37 s** | **8.9× 提速** | 完全一致 |
 | `examples/healthy`（4 图 13 文件） | 12.61 s | **2.46 s** | **5.1× 提速** | 完全一致 |
+| `seed0` 的 `mpl` / `draw.io` 图件包 | 0.69 s / 0.58 s | **0.072 s / 0.065 s** | **9.6× / 8.9× 提速** | 逐比特一致 |
 | 全量 960 个 bundle 解析 CPU | 1,798.0 s | **285.4 s** | **6.3× 提速** | **0 / 16,320 差异** |
 | 峰值内存：`Fig2.png`（`4296×1440`） | 477.0 MB | **1.35 MB** | **353× 内存降低** | 逐比特一致 |
 | 峰值内存：`mpl` / `draw.io` 包 | 87.7 MB / 68.8 MB | **1.33 MB / 1.03 MB** | **66× / 67× 降低** | 逐比特一致 |
@@ -199,7 +227,7 @@ v2 核心采用 `zlib.decompressobj()` 逐行流式解压、稀疏零游程精�
 python -m http.server 8000 --bind 127.0.0.1 --directory space
 ```
 
-访问 `http://127.0.0.1:8000`，将本地图表目录与 `.tex` 文件拖入页面。JS 引擎 [`space/figrelease.js`](space/figrelease.js) 与 Python 核心共享预设、规则与视觉规范，并通过 Node 24 在 [`tests/test_js_parity.py`](tests/test_js_parity.py) 中持续验证等价性。
+访问 `http://127.0.0.1:8000`，将本地图表目录与 `.tex` 文件拖入页面。[JS 引擎](space/figrelease.js)与 Python 共享预设和审计规则。[Node 24 测试](tests/test_js_parity.py)核对两端共有的检查结果。只有 Python 会用 48 × 48 网格检查整幅画布的 `drift-layout`。
 
 ## 复现实验与贡献
 
@@ -207,6 +235,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory space
 python -m pip install -e ".[dev]"
 python -m pytest
 ruff check src tests benchmarks scripts
+python scripts/make_examples.py
 python benchmarks/generate.py --seeds 0 1 2 --bases 8
 python benchmarks/run_ablation.py --engine core
 python benchmarks/run_perf.py
