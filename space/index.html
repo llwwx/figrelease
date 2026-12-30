@@ -7,67 +7,78 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
+  <div class="masthead">
+    <div class="wrap masthead-inner">
+      <div class="masthead-left">
+        <div class="kicker">PUBLICATION · FIGURE PREFLIGHT PROOF</div>
         <h1>figrelease</h1>
-        <p class="tagline">Client-side cross-format figure bundle &amp; version-drift auditor (zero upload, zero dependencies).</p>
+        <p class="tagline">Client-side cross-format figure bundle &amp; version-drift auditor at true LaTeX print width — zero upload, zero dependencies.</p>
       </div>
       <div class="badge-row">
-        <span class="pill">100% Local Browser Audit</span>
+        <span class="pill pill-accent">100% Local Browser Audit</span>
         <span class="pill">PNG · TIFF · EPS · PDF · SVG · draw.io · TeX</span>
       </div>
-    </header>
-
-    <div class="controls">
-      <button id="btnBroken" class="danger" type="button">Load Broken Example (Live JS Audit)</button>
-      <button id="btnHealthy" class="good" type="button">Load Healthy Example</button>
-      <label>Preset:
-        <select id="preset">
-          <option value="">Auto (from .tex)</option>
-          <option value="ieee">IEEE Transactions (3.5in / 7.16in)</option>
-          <option value="elsevier">Elsevier (90mm / 190mm)</option>
-          <option value="springer">Springer Nature (84mm / 174mm)</option>
-          <option value="nature">Nature (89mm / 183mm)</option>
-          <option value="acm">ACM (3.33in / 7in)</option>
-          <option value="aps">APS Physical Review (86mm / 178mm)</option>
-        </select>
-      </label>
-      <label>Column:
-        <select id="column">
-          <option value="single">Single</option>
-          <option value="double">Double</option>
-        </select>
-      </label>
-      <label><input id="strict" type="checkbox" /> Strict (WARN fails)</label>
-      <button id="btnChecklist" type="button">Download checklist</button>
-      <button id="btnJson" type="button">Download JSON</button>
-      <button id="btnSvg" type="button">Download SVG</button>
     </div>
+  </div>
 
-    <div id="dropzone" class="dropzone">
-      <p>Drop your figure files (<code>.png</code>, <code>.tif</code>, <code>.eps</code>, <code>.pdf</code>, <code>.svg</code>, <code>.drawio</code>, <code>.py</code>) and optional <code>manuscript.tex</code> here — nothing leaves your browser.</p>
-      <input id="fileInput" type="file" multiple hidden />
-      <input id="dirInput" type="file" webkitdirectory multiple hidden />
-      <button id="btnPickFiles" class="primary" type="button">Choose Files</button>
-      <button id="btnPickDir" type="button">Choose Folder</button>
-    </div>
+  <div class="wrap">
+    <section class="control-panel" aria-label="Preflight controls">
+      <div class="controls">
+        <button id="btnBroken" class="danger" type="button">Load Broken Example (Live JS Audit)</button>
+        <button id="btnHealthy" class="good" type="button">Load Healthy Example</button>
+        <label>Preset:
+          <select id="preset">
+            <option value="">Auto (from .tex)</option>
+            <option value="ieee">IEEE Transactions (3.5in / 7.16in)</option>
+            <option value="elsevier">Elsevier (90mm / 190mm)</option>
+            <option value="springer">Springer Nature (84mm / 174mm)</option>
+            <option value="nature">Nature (89mm / 183mm)</option>
+            <option value="acm">ACM (3.33in / 7in)</option>
+            <option value="aps">APS Physical Review (86mm / 178mm)</option>
+          </select>
+        </label>
+        <label>Column:
+          <select id="column">
+            <option value="single">Single</option>
+            <option value="double">Double</option>
+          </select>
+        </label>
+        <label class="strict-toggle"><input id="strict" type="checkbox" /> Strict (WARN fails)</label>
+        <div class="export-group">
+          <button id="btnChecklist" class="primary" type="button">Download checklist</button>
+          <button id="btnJson" type="button">Download JSON</button>
+          <button id="btnSvg" type="button">Download SVG</button>
+        </div>
+      </div>
+
+      <div id="dropzone" class="dropzone">
+        <p>Drop your figure files (<code>.png</code>, <code>.tif</code>, <code>.eps</code>, <code>.pdf</code>, <code>.svg</code>, <code>.drawio</code>, <code>.py</code>) and optional <code>manuscript.tex</code> here — nothing leaves your browser.</p>
+        <input id="fileInput" type="file" multiple hidden />
+        <input id="dirInput" type="file" webkitdirectory multiple hidden />
+        <div class="drop-actions">
+          <button id="btnPickFiles" class="primary" type="button">Choose Files</button>
+          <button id="btnPickDir" type="button">Choose Folder</button>
+        </div>
+      </div>
+    </section>
 
     <div id="status" class="status-line">Ready.</div>
 
     <section class="card">
-      <h2>Acceptance Dashboard</h2>
+      <h2>Acceptance Dashboard <span class="section-meta">Print-width DPI &amp; cross-format proof</span></h2>
       <div id="svgHost" class="svg-host"></div>
     </section>
 
     <section class="card">
       <h2>Findings <span id="findingCount" class="pill">0</span></h2>
-      <table>
-        <thead>
-          <tr><th>Level</th><th>Figure</th><th>Code</th><th>Files</th><th>Message</th></tr>
-        </thead>
-        <tbody id="findingsBody"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Level</th><th>Figure</th><th>Code</th><th>Files</th><th>Message</th></tr>
+          </thead>
+          <tbody id="findingsBody"></tbody>
+        </table>
+      </div>
     </section>
 
     <footer>

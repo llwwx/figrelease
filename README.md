@@ -1,14 +1,10 @@
 <div align="center">
 
-<img src="assets/banner.svg" width="960" alt="figrelease · Check every export at its print width.">
-
-**Catch stale exports, false DPI labels and missing LaTeX figures before submission.**
-
-<img src="assets/badges.svg" height="22" alt="figrelease 1.0.0 · Python · stdlib · Ruff">
+<img src="assets/banner.svg" width="100%" alt="figrelease · Measure the pixels on the page.">
 
 **English** · [简体中文](README.zh-CN.md) · [CI](https://github.com/llwwx/figrelease/actions/workflows/ci.yml) · [License](LICENSE)
 
-[Why figrelease?](#why-figrelease) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
+**Audit LaTeX figures at their printed size. Catch missing exports, stale files and images whose DPI metadata overstates their resolution.**
 
 </div>
 
@@ -27,11 +23,17 @@ This example returns `1`. Open `review.md` for a checkbox per finding, including
 
 For the [browser demo](space/index.html), run `python -m http.server 8000 --bind 127.0.0.1 --directory space` and open `http://127.0.0.1:8000/`. The live example reports **10 FAIL, 5 WARN**. Python also checks full-canvas layout drift for Fig1. Select **Download checklist** to save the 15 browser findings.
 
-[Download demo · 34.2 s · 1080p · 4.3 MB](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.mp4) · [Bilingual captions](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.vtt) · [Actual export `figure-review.md`](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figure-review.md) · [Release](https://github.com/llwwx/figrelease/releases/tag/demo-20261230)
+**Earlier interface** · [Download demo · 34.2 s · 1080p · 4.3 MB](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.mp4) · [Bilingual captions](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.vtt) · [Actual export `figure-review.md`](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figure-review.md) · [Release](https://github.com/llwwx/figrelease/releases/tag/demo-20261230)
 
 <a href="https://github.com/llwwx/figrelease/releases/tag/demo-20261230"><img src="assets/preview.webp" alt="Does the figure deliver 800 DPI in print?" width="880"></a>
 
 Open [assets/watch.html](assets/watch.html) in your local copy to play by chapter or watch a downloaded MP4 offline.
+
+<div align="center">
+
+[Why figrelease?](#why-figrelease) · [Quick start](#quick-start) · [Reading the result](#reading-the-result) · [Input, output and exit codes](#input-output-and-exit-codes) · [Release checks](#release-checks)
+
+</div>
 
 ## Why figrelease?
 
@@ -247,6 +249,8 @@ python scripts/make_figures.py                                # regenerate 800 d
 Contribute a minimal fixture and expected audit result; run the test suite and preserve the [frozen oracle](benchmarks/reference/figrelease_ref/) and [design rules](AGENTS.md).
 
 ## Release checks
+
+<img src="assets/badges.svg" alt="figrelease 1.0.0 · Python · stdlib · Ruff">
 
 Run from a fresh checkout in an isolated environment. See the [workflow](.github/workflows/ci.yml) for the full platform matrix.
 

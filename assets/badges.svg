@@ -1,28 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="582" height="22" viewBox="0 0 582 22" xml:lang="en" role="img" aria-labelledby="title">
-<title id="title">figrelease · Python 3.10+ · Runtime stdlib · Version 1.0.0 · Ruff 0.17.8 · License MIT</title>
-<rect x="0" y="0" width="111" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="59" y="0" width="52" height="22" rx="5" fill="#ffcb86" stroke="none"/>
-<rect x="59" y="0" width="5" height="22" rx="0" fill="#ffcb86" stroke="none"/>
-<text x="29.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Python</text>
-<text x="85.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">3.10+</text>
-<rect x="119" y="0" width="119" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="185" y="0" width="53" height="22" rx="5" fill="#ffcb86" stroke="none"/>
-<rect x="185" y="0" width="5" height="22" rx="0" fill="#ffcb86" stroke="none"/>
-<text x="152.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Runtime</text>
-<text x="211.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">stdlib</text>
-<rect x="246" y="0" width="115" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="312" y="0" width="49" height="22" rx="5" fill="#ffcb86" stroke="none"/>
-<rect x="312" y="0" width="5" height="22" rx="0" fill="#ffcb86" stroke="none"/>
-<text x="279.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Version</text>
-<text x="336.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">1.0.0</text>
-<rect x="369" y="0" width="97" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="410" y="0" width="56" height="22" rx="5" fill="#ffcb86" stroke="none"/>
-<rect x="410" y="0" width="5" height="22" rx="0" fill="#ffcb86" stroke="none"/>
-<text x="389.5" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">Ruff</text>
-<text x="438.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">0.17.8</text>
-<rect x="474" y="0" width="108" height="22" rx="5" fill="#223045" stroke="none"/>
-<rect x="540" y="0" width="42" height="22" rx="5" fill="#ffcb86" stroke="none"/>
-<rect x="540" y="0" width="5" height="22" rx="0" fill="#ffcb86" stroke="none"/>
-<text x="507.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.4" fill="#f5f8ff" text-anchor="middle" font-weight="650">License</text>
-<text x="561.0" y="15.6" font-family="Segoe UI, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="12.5" fill="#0a1221" text-anchor="middle" font-weight="650">MIT</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="639" height="22" viewBox="0 0 639 22" role="img" aria-labelledby="title" xml:lang="en">
+<title id="title">Python 3.10+ · Runtime stdlib · Version 1.0.0 · Ruff 0.17.8 · License MIT</title>
+<defs></defs>
+<rect x="0" y="0" width="639" height="22" rx="5" fill="#182131" stroke="none" stroke-width="1" opacity="1"/>
+<text x="10" y="15" text-anchor="start" font-family="Segoe UI,Arial,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif" font-size="12" font-weight="500" letter-spacing="0" fill="#F3F4F7" xml:space="preserve" style="white-space:pre;">Python</text>
+<text x="69.53" y="15" text-anchor="start" font-family="Cascadia Mono,Consolas,Liberation Mono,Courier New,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,monospace" font-size="12" font-weight="600" letter-spacing="0" fill="#A6CAFF" xml:space="preserve" style="white-space:pre;">3.10+</text>
+<path d="M126.14 4L126.14 18" fill="none" stroke="#6B717C" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="136.14" y="15" text-anchor="start" font-family="Segoe UI,Arial,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif" font-size="12" font-weight="500" letter-spacing="0" fill="#F3F4F7" xml:space="preserve" style="white-space:pre;">Runtime</text>
+<text x="203.92" y="15" text-anchor="start" font-family="Cascadia Mono,Consolas,Liberation Mono,Courier New,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,monospace" font-size="12" font-weight="600" letter-spacing="0" fill="#A6CAFF" xml:space="preserve" style="white-space:pre;">stdlib</text>
+<path d="M269.26 4L269.26 18" fill="none" stroke="#6B717C" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="279.26" y="15" text-anchor="start" font-family="Segoe UI,Arial,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif" font-size="12" font-weight="500" letter-spacing="0" fill="#F3F4F7" xml:space="preserve" style="white-space:pre;">Version</text>
+<text x="347.05" y="15" text-anchor="start" font-family="Cascadia Mono,Consolas,Liberation Mono,Courier New,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,monospace" font-size="12" font-weight="600" letter-spacing="0" fill="#A6CAFF" xml:space="preserve" style="white-space:pre;">1.0.0</text>
+<path d="M403.66 4L403.66 18" fill="none" stroke="#6B717C" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="413.66" y="15" text-anchor="start" font-family="Segoe UI,Arial,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif" font-size="12" font-weight="500" letter-spacing="0" fill="#F3F4F7" xml:space="preserve" style="white-space:pre;">Ruff</text>
+<text x="456.68" y="15" text-anchor="start" font-family="Cascadia Mono,Consolas,Liberation Mono,Courier New,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,monospace" font-size="12" font-weight="600" letter-spacing="0" fill="#A6CAFF" xml:space="preserve" style="white-space:pre;">0.17.8</text>
+<path d="M522.02 4L522.02 18" fill="none" stroke="#6B717C" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="532.02" y="15" text-anchor="start" font-family="Segoe UI,Arial,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif" font-size="12" font-weight="500" letter-spacing="0" fill="#F3F4F7" xml:space="preserve" style="white-space:pre;">License</text>
+<text x="599.8" y="15" text-anchor="start" font-family="Cascadia Mono,Consolas,Liberation Mono,Courier New,Microsoft YaHei,PingFang SC,Noto Sans CJK SC,monospace" font-size="12" font-weight="600" letter-spacing="0" fill="#A6CAFF" xml:space="preserve" style="white-space:pre;">MIT</text>
 </svg>

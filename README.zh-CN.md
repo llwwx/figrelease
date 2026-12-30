@@ -1,14 +1,10 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" width="960" alt="figrelease · 按排版后的印刷宽度审核每份图件。">
-
-**投稿前找出过期的导出文件、失真的 DPI 标记和遗漏的 LaTeX 图件。**
-
-<img src="assets/badges.zh-CN.svg" height="22" alt="figrelease 1.0.0 · Python · 标准库 · Ruff">
+<img src="assets/banner.zh-CN.svg" width="100%" alt="figrelease · 在最终版面上，重新量一遍。">
 
 [English](README.md) · **简体中文** · [CI](https://github.com/llwwx/figrelease/actions/workflows/ci.yml) · [许可](LICENSE)
 
-[为什么需要 figrelease？](#为什么需要-figrelease) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
+**按 LaTeX 版面上的实际印刷尺寸检查插图，发现缺失或过期的导出图与虚高的 DPI 标注。**
 
 </div>
 
@@ -27,11 +23,17 @@ figrelease audit examples/broken/figures --tex examples/broken/manuscript.tex --
 
 在项目根目录运行 `python -m http.server 8000 --bind 127.0.0.1 --directory space`，访问 `http://127.0.0.1:8000/` 打开[浏览器演示](space/index.html)。实时检查给出 **10 FAIL, 5 WARN**。Python 另检出 Fig1 的整幅画布布局漂移。点击 **Download checklist** 可以保存浏览器检出的 15 项问题。
 
-[下载演示视频 · 34.2 秒 · 1080p · 4.3 MB](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.mp4) · [双语字幕](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.vtt) · [实测导出 `figure-review.md`](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figure-review.md) · [发布页](https://github.com/llwwx/figrelease/releases/tag/demo-20261230)
+**上一版界面演示** · [下载演示视频 · 34.2 秒 · 1080p · 4.3 MB](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.mp4) · [双语字幕](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.vtt) · [实测导出 `figure-review.md`](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figure-review.md) · [发布页](https://github.com/llwwx/figrelease/releases/tag/demo-20261230)
 
 <a href="https://github.com/llwwx/figrelease/releases/tag/demo-20261230"><img src="assets/preview.webp" alt="图件排版后的分辨率真有 800 DPI 吗？" width="880"></a>
 
 解压仓库后，双击 [assets/watch.html](assets/watch.html) 可按章节播放，也可选取已下载的 MP4 离线观看。
+
+<div align="center">
+
+[为什么需要 figrelease？](#为什么需要-figrelease) · [快速上手](#快速上手) · [解读结果](#解读结果) · [输入、输出与退出码](#输入输出与退出码) · [发布前验证](#发布前验证)
+
+</div>
 
 ## 为什么需要 figrelease？
 
@@ -252,6 +254,8 @@ python scripts/make_figures.py
 提交问题时请给出最小图件样例、实际结果和预期结果。开发时保持[冻结参考版](benchmarks/reference/figrelease_ref/)与[工程约束](AGENTS.md)。
 
 ## 发布前验证
+
+<img src="assets/badges.zh-CN.svg" alt="figrelease 1.0.0 · Python · 标准库 · Ruff">
 
 在独立环境中，从干净的仓库根目录运行。完整平台组合见 [CI 配置](.github/workflows/ci.yml)。
 
