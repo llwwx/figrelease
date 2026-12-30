@@ -10,9 +10,9 @@
         color-scheme: dark;
         --accent: #ffca79;
         --muted: #b9c8d9;
-        --edge: #32475f;
-        --surface: #132538;
-        --base: #091524;
+        --edge: color-mix(in srgb, var(--accent) 24%, var(--base));
+        --surface: #161f2f;
+        --base: #0e1725;
       }
       * {
         box-sizing: border-box;
@@ -20,7 +20,8 @@
       body {
         margin: 0;
         color: #f4f8ff;
-        background: var(--base);
+        background: radial-gradient(90vw 75vh at 13% -15%, var(--surface), var(--base));
+        min-height: 100vh;
         font:
           16px/1.5 system-ui,
           "Microsoft YaHei UI",
@@ -51,24 +52,44 @@
         min-width: 0;
         overflow-wrap: anywhere;
       }
-      em {
-        display: inline-flex;
-        align-items: end;
-        gap: 3px;
-        height: 25px;
+      .brand svg {
+        width: 32px;
+        height: 32px;
+        flex: none;
       }
-      i {
+      .rate {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      select {
+        font: inherit;
+        background: var(--surface);
+        color: inherit;
+        border: 1px solid var(--edge);
+        border-radius: 6px;
+        padding: 10px 11px;
+      }
+      select:focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .scrub {
+        height: 3px;
+        background: var(--edge);
+        margin: 6px 0 0;
+        overflow: hidden;
+        border-radius: 6px;
+      }
+      #played {
         display: block;
+        transform-origin: 0;
+        transform: scaleX(0);
+        height: 100%;
         background: var(--accent);
-        height: 12px;
-        width: 5px;
-        border-radius: 3px;
-      }
-      i:nth-child(2) {
-        height: 18px;
-      }
-      i:last-child {
-        height: 24px;
       }
       header strong {
         font-size: clamp(18px, 2.3vw, 24px);
@@ -211,10 +232,10 @@
         grid-template-columns: 50px 1fr;
         text-align: left;
         padding: 10px 12px;
-        background: #0f2032;
+        background: color-mix(in srgb, var(--surface) 60%, var(--base));
       }
       li button[aria-current="true"] {
-        background: #193047;
+        background: color-mix(in srgb, var(--accent) 13%, var(--base));
         border-color: var(--accent);
       }
       time {
@@ -285,7 +306,21 @@
     <main>
       <header>
         <div class="brand">
-          <em aria-hidden="true"><i></i><i></i><i></i></em><strong>figrelease</strong>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="72"
+            height="72"
+            viewBox="0 0 32 32"
+            fill="none"
+            stroke="#FFCA79"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2.3"
+            aria-hidden="true"
+          >
+            <path d="M2 8h6V2M24 2v6h6M30 24h-6v6M8 30v-6h-6" />
+            <rect x="10" y="10" width="12" height="12" /></svg
+          ><strong>figrelease</strong>
         </div>
         <span>Submission review / <span lang="zh-CN">投稿检查</span> · 1080p · 34.2 s</span>
       </header>
@@ -302,6 +337,7 @@
             ></video
             ><button type="button" id="posterplay" aria-label="Play from GitHub / 在线观看"></button>
           </div>
+          <div aria-hidden="true" class="scrub"><span id="played"></span></div>
           <nav aria-label="Playback / 播放">
             <button type="button" id="play">
               Play from GitHub / <span lang="zh-CN">在线播放</span>
@@ -310,6 +346,14 @@
               >Open local MP4 / <span lang="zh-CN">选取本地视频</span
               ><input type="file" accept="video/mp4,.mp4" id="local"
             /></label>
+            <label class="rate"
+              >Speed / 倍速<select id="speed">
+                <option value=".75">0.75×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option>
+              </select></label
+            >
           </nav>
           <small id="note" role="status"
             >Play or choose a chapter to stream from GitHub. You can also open the downloaded MP4
@@ -374,21 +418,22 @@
         <div>
           <a
             id="mp4"
-            href="https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.mp4"
-            >MP4 · 4.3 MB</a
+            href="https://github.com/llwwx/figrelease/releases/download/showcase-20261230/figrelease-demo.mp4"
+            >MP4 · 3.6 MB</a
           >
           <a
-            href="https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.vtt"
+            href="https://github.com/llwwx/figrelease/releases/download/showcase-20261230/figrelease-demo.vtt"
             >Captions / <span lang="zh-CN">字幕</span></a
-          ><a href="https://github.com/llwwx/figrelease/releases/download/demo-20261230/figure-review.md"
+          ><a
+            href="https://github.com/llwwx/figrelease/releases/download/showcase-20261230/figure-review.md"
             >Output / <span lang="zh-CN">导出结果</span></a
           >
-          <a href="https://github.com/llwwx/figrelease/releases/tag/demo-20261230"
+          <a href="https://github.com/llwwx/figrelease/releases/tag/showcase-20261230"
             >Release / <span lang="zh-CN">发布页</span></a
           >
         </div>
-        <a href="https://github.com/llwwx/figrelease/commit/d96325482a499e5252a1028f3f03c36607ed37bf"
-          >d96325482a</a
+        <a href="https://github.com/llwwx/figrelease/commit/b00ca0c390b3e12fad4ac592c3be63e5fb3b3715"
+          >b00ca0c390</a
         >
       </footer>
     </main>
@@ -415,7 +460,18 @@
           "无法播放时，请下载 MP4，再选取本地视频。",
         );
       }
+      const rate = find("#speed");
+      function updateRate() {
+        player.defaultPlaybackRate = player.playbackRate = Number(rate.value);
+      }
+      rate.addEventListener("change", updateRate);
+      player.addEventListener("loadedmetadata", updateRate);
       function selectChapter() {
+        const fraction =
+          Number.isFinite(player.duration) && player.duration > 0
+            ? Math.min(1, player.currentTime / player.duration)
+            : 0;
+        find("#played").style.transform = "scaleX(" + fraction + ")";
         let current = 0;
         chapters.forEach((el, i) => {
           if (player.currentTime + 0.005 >= Number(el.dataset.start)) current = i;
@@ -462,10 +518,10 @@
         const version = ++sequence;
         pick.value = "";
         try {
-          if (file.size !== 4345727) throw new Error();
+          if (file.size !== 3558341) throw new Error();
           const digest = await crypto.subtle.digest("SHA-256", await file.arrayBuffer());
           const hex = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
-          if (hex !== "2b88d9c6651620903154689be6176ff57f5b7f41840cd819019e1d0fa5cdc601")
+          if (hex !== "e86086ae3b7cc654665af682a4133a029cb2f056a45323af37aa4b2baa3ae7c1")
             throw new Error();
           if (version !== sequence) return;
           if (local) URL.revokeObjectURL(local);

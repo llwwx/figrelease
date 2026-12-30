@@ -23,9 +23,9 @@ figrelease audit examples/broken/figures --tex examples/broken/manuscript.tex --
 
 在项目根目录运行 `python -m http.server 8000 --bind 127.0.0.1 --directory space`，访问 `http://127.0.0.1:8000/` 打开[浏览器演示](space/index.html)。实时检查给出 **10 FAIL, 5 WARN**。Python 另检出 Fig1 的整幅画布布局漂移。点击 **Download checklist** 可以保存浏览器检出的 15 项问题。
 
-**上一版界面演示** · [下载演示视频 · 34.2 秒 · 1080p · 4.3 MB](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.mp4) · [双语字幕](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.vtt) · [实测导出 `figure-review.md`](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figure-review.md) · [发布页](https://github.com/llwwx/figrelease/releases/tag/demo-20261230)
+[下载演示视频 · 34.2 秒 · 1080p · 3.6 MB](https://github.com/llwwx/figrelease/releases/download/showcase-20261230/figrelease-demo.mp4) · [双语字幕](https://github.com/llwwx/figrelease/releases/download/showcase-20261230/figrelease-demo.vtt) · [实测导出 `figure-review.md`](https://github.com/llwwx/figrelease/releases/download/showcase-20261230/figure-review.md) · [发布页](https://github.com/llwwx/figrelease/releases/tag/showcase-20261230)
 
-<a href="https://github.com/llwwx/figrelease/releases/tag/demo-20261230"><img src="assets/preview.webp" alt="图件排版后的分辨率真有 800 DPI 吗？" width="880"></a>
+<a href="https://github.com/llwwx/figrelease/releases/tag/showcase-20261230"><img src="assets/preview.webp" alt="图件排版后的分辨率真有 800 DPI 吗？" width="100%"></a>
 
 解压仓库后，双击 [assets/watch.html](assets/watch.html) 可按章节播放，也可选取已下载的 MP4 离线观看。
 

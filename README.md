@@ -23,9 +23,9 @@ This example returns `1`. Open `review.md` for a checkbox per finding, including
 
 For the [browser demo](space/index.html), run `python -m http.server 8000 --bind 127.0.0.1 --directory space` and open `http://127.0.0.1:8000/`. The live example reports **10 FAIL, 5 WARN**. Python also checks full-canvas layout drift for Fig1. Select **Download checklist** to save the 15 browser findings.
 
-**Earlier interface** · [Download demo · 34.2 s · 1080p · 4.3 MB](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.mp4) · [Bilingual captions](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figrelease-demo.vtt) · [Actual export `figure-review.md`](https://github.com/llwwx/figrelease/releases/download/demo-20261230/figure-review.md) · [Release](https://github.com/llwwx/figrelease/releases/tag/demo-20261230)
+[Download demo · 34.2 s · 1080p · 3.6 MB](https://github.com/llwwx/figrelease/releases/download/showcase-20261230/figrelease-demo.mp4) · [Bilingual captions](https://github.com/llwwx/figrelease/releases/download/showcase-20261230/figrelease-demo.vtt) · [Actual export `figure-review.md`](https://github.com/llwwx/figrelease/releases/download/showcase-20261230/figure-review.md) · [Release](https://github.com/llwwx/figrelease/releases/tag/showcase-20261230)
 
-<a href="https://github.com/llwwx/figrelease/releases/tag/demo-20261230"><img src="assets/preview.webp" alt="Does the figure deliver 800 DPI in print?" width="880"></a>
+<a href="https://github.com/llwwx/figrelease/releases/tag/showcase-20261230"><img src="assets/preview.webp" alt="Does the figure deliver 800 DPI in print?" width="100%"></a>
 
 Open [assets/watch.html](assets/watch.html) in your local copy to play by chapter or watch a downloaded MP4 offline.
 
